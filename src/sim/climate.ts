@@ -70,7 +70,7 @@ export function stepClimate(prev: ClimateState, inp: ClimateStepInput, dt: numbe
     const goal = protection ? 38 : target;
     const err = goal - c.cabinTempC;
     // LO/HI: extremos forçam capacidade máxima.
-    const forceMax = !protection && (target <= CLIMATE_MIN_C ? -1 : target >= CLIMATE_MAX_C ? 1 : 0);
+    const forceMax = protection ? 0 : target <= CLIMATE_MIN_C ? -1 : target >= CLIMATE_MAX_C ? 1 : 0;
     fan = c.auto || protection ? clamp(Math.round(2 + Math.abs(err) * 1.3), 1, 10) : c.fanSpeed;
     if (c.defrostFront) fan = Math.max(fan, 7);
     const fanFactor = clamp(fan / 10, 0.15, 1);
