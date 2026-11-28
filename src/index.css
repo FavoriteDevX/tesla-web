@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+/* Tokens de design (CLAUDE.md → Regras de design). */
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --color-ui-bg: #000000;
+  --color-ui-surface: #1c1c1e;
+  --color-ui-surface-2: #2c2c2e;
+  --color-ui-text: #f5f5f7;
+  --color-ui-muted: #8e8e93;
+  --color-ui-accent: #3e6ae1;
+  --color-ui-autosteer: #2f7bff;
+  --color-ui-alert: #e82127;
+  --color-ui-amber: #f5a623;
+  --color-ui-green: #30d158;
+}
+
+:root {
+  color-scheme: dark;
+  --panel-bg: rgba(18, 18, 20, 0.82);
+  --panel-border: rgba(255, 255, 255, 0.08);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-ui-bg);
+  color: var(--color-ui-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.car-canvas {
+  touch-action: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Botões 3D flutuantes do modo estacionado. */
+.hotspot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: rgba(28, 28, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f5f5f7;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.2s ease-out, background 0.2s ease-out;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  pointer-events: auto;
+}
+.hotspot:active {
+  transform: scale(0.94);
+}
+.hotspot-active {
+  background: rgba(62, 106, 225, 0.85);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.hotspot-small {
+  font-size: 11px;
+  color: rgba(245, 245, 247, 0.7);
+  line-height: 1.1;
+}
+.hotspot-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ctl {
+  touch-action: none;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.toast {
+  animation: toast-in 0.25s ease-out;
+}
