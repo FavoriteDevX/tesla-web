@@ -1,13 +1,16 @@
 @import 'tailwindcss';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 
-/* Tokens de design (CLAUDE.md → Regras de design). */
-@theme {
+/* Tokens de design (CLAUDE.md → Regras de design). Cores via variáveis → tema claro/escuro. */
+@theme inline {
   --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --color-ui-bg: #000000;
-  --color-ui-surface: #1c1c1e;
-  --color-ui-surface-2: #2c2c2e;
-  --color-ui-text: #f5f5f7;
-  --color-ui-muted: #8e8e93;
+  --color-ui-bg: var(--bg);
+  --color-ui-surface: var(--surface);
+  --color-ui-surface-2: var(--surface-2);
+  --color-ui-surface-3: var(--surface-3);
+  --color-ui-text: var(--text);
+  --color-ui-muted: var(--muted);
+  --color-ui-border: var(--border);
   --color-ui-accent: #3e6ae1;
   --color-ui-autosteer: #2f7bff;
   --color-ui-alert: #e82127;
@@ -15,10 +18,33 @@
   --color-ui-green: #30d158;
 }
 
-:root {
+:root,
+[data-theme='dark'] {
   color-scheme: dark;
-  --panel-bg: rgba(18, 18, 20, 0.82);
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --text: #f5f5f7;
+  --muted: #8e8e93;
+  --border: rgba(255, 255, 255, 0.09);
+  --panel-bg: rgba(22, 22, 24, 0.9);
   --panel-border: rgba(255, 255, 255, 0.08);
+  --left-bg: #0d0e10;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #ececee;
+  --surface-3: #dcdce0;
+  --text: #171a20;
+  --muted: #5c5e62;
+  --border: rgba(0, 0, 0, 0.08);
+  --panel-bg: rgba(255, 255, 255, 0.92);
+  --panel-border: rgba(0, 0, 0, 0.06);
+  --left-bg: #e8e9eb;
 }
 
 html,
@@ -26,8 +52,8 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: var(--color-ui-bg);
-  color: var(--color-ui-text);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
@@ -36,6 +62,12 @@ body,
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .car-canvas {
@@ -53,6 +85,13 @@ body,
   -webkit-backdrop-filter: blur(18px);
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
 /* Botões 3D flutuantes do modo estacionado. */
 .hotspot {
   display: flex;
@@ -63,9 +102,9 @@ body,
   min-height: 48px;
   padding: 6px 12px;
   border-radius: 14px;
-  background: rgba(28, 28, 30, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f5f5f7;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
@@ -78,12 +117,12 @@ body,
   transform: scale(0.94);
 }
 .hotspot-active {
-  background: rgba(62, 106, 225, 0.85);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(62, 106, 225, 0.9);
+  color: #fff;
 }
 .hotspot-small {
   font-size: 11px;
-  color: rgba(245, 245, 247, 0.7);
+  opacity: 0.75;
   line-height: 1.1;
 }
 .hotspot-title {
@@ -108,4 +147,38 @@ body,
 }
 .toast {
   animation: toast-in 0.25s ease-out;
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.app-window {
+  animation: window-in 0.26s ease-out;
+}
+
+/* Marcador do carro no mapa. */
+.map-car {
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+/* Brilho da tela (Configurações → Tela). */
+.screen-dimmer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 100;
 }

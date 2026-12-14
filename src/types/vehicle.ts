@@ -83,6 +83,8 @@ export interface BatteryState {
   /** Aquecimento/resfriamento ativo do pack (kW elétricos). */
   thermalPowerKw: number;
   thermalMode: 'idle' | 'heating' | 'cooling';
+  /** Pré-condicionamento para carga rápida solicitado pela navegação. */
+  preconditioning: boolean;
   regenLimitKw: number;
   dischargeLimitKw: number;
   ratedRangeKm: number;

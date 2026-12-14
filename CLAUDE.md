@@ -28,10 +28,10 @@ Comandos: `npm run dev` · `npm run build` · `npm test` · `npm run typecheck` 
 
 1. **Fase 1 — Telemetria + Física** (concluída): `src/sim/*`, `src/store/*`, `src/hooks/*`.
 2. **Fase 2 — 3D procedural + cena FSD** (concluída): `src/components/3d/*`.
-3. **Fase 3 — UI V12** (pendente): split-screen 35/65, dock inferior touch,
-   seletor de marchas deslizante, mapa MapLibre, gaveta de apps, Configurações.
-   Até lá, `App.tsx` é um shell de engenharia: cena 3D + Modo Serviço
-   (`components/dev/TelemetryOverlay`) + controles virtuais.
+3. **Fase 3 — UI V12** (concluída): split-screen 35/65, dock inferior touch, seletor de
+   marchas por arrasto, mapa MapLibre com navegação na rodovia simulada, apps flutuantes
+   (Câmeras, Mídia, Navegador, Arcade, Energia, Carregadores, Clima) e Configurações
+   completas (inclui Serviço com telemetria crua e atualização de software simulada).
 
 ## Arquitetura
 
@@ -52,6 +52,8 @@ src/
     wipers.ts          sensor de chuva, ciclos intermitentes/contínuos
     environment.ts     hora do dia, elevação solar, clima, temperatura externa
     road.ts            rodovia procedural infinita (clotoides, limites, obras)
+    navigation.ts      POIs na rodovia (carregadores, cidades, serviços), ETA, SoC na chegada
+    geo.ts             projeção mundo (m) ↔ lat/lon do "GPS simulado" (origem em SIM_ORIGIN)
     traffic.ts         tráfego IDM + troca de faixa (MOBIL simplificado)
     autopilot.ts       TACC, Autosteer, troca de faixa automática, FCW/AEB, BSD, LDW, nag
     alerts.ts          catálogo de alertas por condição + notificações efêmeras
@@ -60,16 +62,28 @@ src/
   store/
     carStore.ts        Zustand: estado completo + ações + `tick(dt)` + persistência
     inputStore.ts      entradas do motorista (pedais, volante) — não persistido
+    uiStore.ts         estado da UI: app aberto, destino, mapa, mídia, volume, brilho, update
+    energyStore.ts     histórico de consumo (amostra a cada 100 m) para o app Energia
   hooks/
     useSimulationLoop.ts   rAF com passo fixo (120 Hz) + catch-up quando a aba volta
     useKeyboardControls.ts teclado → inputStore / comandos
+    useNavigationAutomation.ts pré-condicionamento, chegada, aviso de carga insuficiente
+    useSoftwareUpdater.ts      máquina de estados da atualização de software simulada
   components/
     3d/scene/      Canvas, iluminação, ambiente, câmera (órbita P ↔ perseguição D/R)
     3d/car/        carro procedural (loft paramétrico), rodas, luzes, portas, interior, GLB
     3d/parked/     botões 3D flutuantes (frunk, porta-malas, trava, porta de carga)
     3d/fsd/        estrada, faixas, caminho Autosteer, tráfego, cones, placas, chuva
-    controls/      controles virtuais touch (volante, pedais, stalk)
-    dev/           Modo Serviço (telemetria crua + gatilhos de teste)
+    controls/      controles virtuais touch (volante, pedais, setas, Autopilot)
+    ui/
+      layout/      AppShell, LeftPanel, StatusCluster, GearSelector, TopBar, AlertStack
+      dock/        Dock (temperaturas/volume por arrasto, bancos, apps, gaveta)
+      map/         MapView (MapLibre), estilo próprio, camadas do simulador, NavPanels
+      apps/        AppWindow + Câmeras, Mídia (WebAudio generativo), Navegador, Arcade,
+                   Energia, Carregadores, Clima
+      settings/    SettingsApp, abas, SoftwareTab, TelemetryPanel (Serviço)
+      primitives.tsx  Toggle, Segmented, Slider, SettingRow… (alvos ≥ 44 px)
+  dev/scenarios.ts cenários de demonstração por URL (?demo=, ?app=, ?tab=, ?nav=…)
 ```
 
 ### Fluxo de dados
@@ -161,9 +175,15 @@ Automação implementada (todas em `src/sim`):
 - Cantos 12–16 px, sem sombras pesadas, transições 200–300 ms `ease-out`.
 - Alvos de toque ≥ 44 px; gestos com Pointer Events + `setPointerCapture`;
   `touch-action: none` em superfícies arrastáveis; sem zoom por pinça na página.
-- Layout Fase 3: painel esquerdo 35% (3D, velocímetro, marchas na borda esquerda,
-  bateria, ícones de alerta) | painel direito 65% (mapa, busca, Superchargers, apps).
+- Layout: painel esquerdo 35% (3D, velocímetro, marchas na borda esquerda, bateria,
+  telltales) | painel direito 65% (mapa, busca, carregadores, apps flutuantes).
   Dock inferior fixo: temperatura motorista/passageiro (arrastar), bancos, volume, apps.
+- Tema: variáveis CSS em `index.css` (`[data-theme=dark|light]`), aplicadas pelo AppShell;
+  classes Tailwind `bg-ui-*`/`text-ui-*` leem as variáveis (`@theme inline`).
+- Mapa: tiles vetoriais OpenFreeMap (sem chave) com estilo próprio; se falharem, cai para
+  estilo offline (só a rodovia simulada e os POIs). O worker do MapLibre é apontado via
+  `?url` (o pré-empacotamento do Vite quebra o caminho relativo).
+- Apps abrem um por vez (`uiStore.openApp`) em `AppWindow` sobre o mapa.
 - Textos da UI em pt-BR.
 
 ## Convenções de código

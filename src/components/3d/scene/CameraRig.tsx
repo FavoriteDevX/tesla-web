@@ -15,6 +15,9 @@ const CHASE_TARGET = new THREE.Vector3(0, 0, -5.5);
 export function CameraRig({ parked }: { parked: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera);
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  // Painel estreito (retrato) → afasta a câmera para o carro caber na largura.
+  const parkedPose = PARKED_CAMERA.clone().multiplyScalar(Math.min(2.3, Math.max(1, 0.9 / aspect)));
   const transition = useRef(0);
   const lookAt = useRef(new THREE.Vector3().copy(parked ? PARKED_TARGET : CHASE_TARGET));
 
@@ -27,11 +30,11 @@ export function CameraRig({ parked }: { parked: boolean }) {
     const k = 1 - Math.exp(-dt * 3.2);
     if (parked) {
       if (transition.current > 0) {
-        camera.position.lerp(PARKED_CAMERA, k);
+        camera.position.lerp(parkedPose, k);
         lookAt.current.lerp(PARKED_TARGET, k);
         camera.lookAt(lookAt.current);
         transition.current = Math.max(0, transition.current - dt * 0.9);
-        if (camera.position.distanceTo(PARKED_CAMERA) < 0.05) transition.current = 0;
+        if (camera.position.distanceTo(parkedPose) < 0.05) transition.current = 0;
         if (transition.current === 0 && controls.current) {
           controls.current.target.copy(PARKED_TARGET);
           controls.current.enabled = true;
@@ -42,7 +45,9 @@ export function CameraRig({ parked }: { parked: boolean }) {
     }
     // Perseguição: leve "respiração" de altura com a velocidade (sensação de movimento).
     const v = Math.abs(useCarStore.getState().drive.speedMps);
-    const desired = CHASE_CAMERA.clone().add(new THREE.Vector3(0, Math.min(v / 40, 1) * 0.7, Math.min(v / 40, 1) * 1.2));
+    // Painel em retrato: câmera mais alta e afastada, mostrando mais pista à frente.
+    const portrait = Math.min(1.45, Math.max(1, 0.75 / aspect));
+    const desired = CHASE_CAMERA.clone().multiplyScalar(portrait).add(new THREE.Vector3(0, Math.min(v / 40, 1) * 0.7, Math.min(v / 40, 1) * 1.2));
     camera.position.lerp(desired, transition.current > 0 ? k : 1 - Math.exp(-dt * 6));
     lookAt.current.lerp(CHASE_TARGET, k);
     camera.lookAt(lookAt.current);
@@ -61,7 +66,7 @@ export function CameraRig({ parked }: { parked: boolean }) {
       rotateSpeed={0.6}
       zoomSpeed={0.7}
       minDistance={4.2}
-      maxDistance={11}
+      maxDistance={20}
       minPolarAngle={0.25}
       maxPolarAngle={1.47}
     />

@@ -1,8 +1,7 @@
-// Modo Serviço: telemetria crua de todos os subsistemas + gatilhos de teste.
-// Ferramenta de engenharia da Fase 2; na Fase 3 vira uma aba de Configurações → Serviço.
+// Modo Serviço: telemetria crua de todos os subsistemas + gatilhos de teste
+// (Configurações → Serviço).
 
-import { useState, type ReactNode } from 'react';
-import { ChevronRight, Wrench } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useCarStore } from '@/store/carStore';
 import { mpsToKph } from '@/sim/math';
 import { TIRE_IDS, type WeatherPreset } from '@/types/vehicle';
@@ -47,8 +46,7 @@ const WEATHER: [WeatherPreset, string][] = [
 
 const fmtTime = (h: number) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`;
 
-export function TelemetryOverlay() {
-  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get('service') !== '0');
+export function TelemetryPanel() {
   const s = useCarStore();
   const d = s.drive;
   const b = s.battery;
@@ -56,25 +54,8 @@ export function TelemetryOverlay() {
   const c = s.charging;
   const kph = mpsToKph(d.speedMps);
 
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="panel absolute right-4 top-4 flex h-12 items-center gap-2 rounded-2xl px-4 text-sm">
-        <Wrench size={16} /> Modo Serviço
-      </button>
-    );
-  }
-
   return (
-    <aside className="panel absolute bottom-4 right-4 top-4 flex w-[300px] flex-col overflow-hidden rounded-2xl text-[12px]" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      <header className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2 font-semibold">
-          <Wrench size={15} /> Modo Serviço
-        </div>
-        <button type="button" aria-label="Recolher" className="flex h-9 w-9 items-center justify-center rounded-lg text-ui-muted hover:bg-white/10" onClick={() => setOpen(false)}>
-          <ChevronRight size={18} />
-        </button>
-      </header>
-      <div className="flex-1 space-y-2 overflow-y-auto px-4 pb-4">
+    <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[12.5px]">
         <Section title="Dinâmica">
           <Row k="Marcha" v={d.gear} />
           <Row k="Velocidade" v={`${kph.toFixed(1)} km/h`} />
@@ -149,6 +130,16 @@ export function TelemetryOverlay() {
             ))}
             <Btn onClick={() => s.setTimeOfDay(12)}>Dia</Btn>
             <Btn onClick={() => s.setTimeOfDay(21)}>Noite</Btn>
+            {[1, 60, 600].map((x) => (
+              <Btn key={x} active={s.environment.timeScale === x} onClick={() => s.setTimeScale(x)}>
+                Relógio {x}×
+              </Btn>
+            ))}
+            {[0, 0.3, 0.6, 1].map((d) => (
+              <Btn key={d} active={Math.abs(s.environment.trafficDensity - d) < 0.01} onClick={() => s.setTrafficDensity(d)}>
+                Tráfego {Math.round(d * 100)}%
+              </Btn>
+            ))}
           </div>
         </Section>
         <Section title="Gatilhos de teste">
@@ -162,7 +153,6 @@ export function TelemetryOverlay() {
             <Btn onClick={() => s.resetVehicle()}>Reset</Btn>
           </div>
         </Section>
-      </div>
-    </aside>
+    </div>
   );
 }

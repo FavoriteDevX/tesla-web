@@ -2,41 +2,50 @@
 
 PWA (iPad + laptop) que simula a interface e a engenharia de um sedã elétrico no estilo da
 interface V12: física veicular, energia, carregamento, sistemas da carroceria, Autopilot
-simulado e visualização 3D procedural. Funciona offline, sem arquivos 3D externos.
+simulado, visualização 3D procedural, mapa com navegação, apps e Configurações completas.
+Funciona offline (exceto os tiles do mapa, que ficam em cache após o primeiro uso).
 
 > Projeto independente, sem afiliação com nenhuma montadora. Nenhum logotipo, fonte, som ou
-> modelo 3D proprietário é usado: o carro, os ícones e a cena são gerados no código.
+> modelo 3D proprietário é usado: o carro, os ícones, a música e a cena são gerados no código.
 
 ## Capturas (iPad 12,9", paisagem)
 
 | | |
 | --- | --- |
-| ![Estacionado + Modo Serviço](docs/screenshots/01-estacionado-modo-servico.png) | ![Portas, frunk e porta-malas](docs/screenshots/02-portas-frunk-portamalas.png) |
-| Estacionado, com telemetria do Modo Serviço | Portas, frunk e porta-malas articulados |
-| ![Vista lateral](docs/screenshots/03-vista-lateral.png) | ![Supercharger](docs/screenshots/04-supercharger.png) |
-| Carroceria procedural (loft paramétrico) | Supercharger: 185 kW, LED e cabo |
-| ![Autosteer](docs/screenshots/05-autosteer-telemetria.png) | ![Troca de faixa](docs/screenshots/06-troca-de-faixa.png) |
-| Autosteer + TACC com telemetria | Troca de faixa automática pela seta |
-| ![Noite](docs/screenshots/07-noite-farois.png) | ![Chuva](docs/screenshots/08-chuva.png) |
-| Faróis automáticos à noite | Chuva, limpador automático, pista molhada |
+| ![Estacionado](docs/screenshots/01-estacionado.png) | ![Autosteer e navegação](docs/screenshots/02-autosteer-navegacao.png) |
+| Estacionado: botões 3D, marchas na borda, mapa | Autosteer + navegação para carregador (pré-condicionamento) |
+| ![Energia](docs/screenshots/03-energia.png) | ![Controles](docs/screenshots/04-configuracoes-controles.png) |
+| App Energia: consumo, autonomia, potência por sistema | Configurações → Controles |
+| ![Autopilot](docs/screenshots/05-configuracoes-autopilot.png) | ![Carregamento](docs/screenshots/06-carregamento-supercharger.png) |
+| Configurações → Autopilot | Carregamento DC com curva por SoC |
+| ![Clima](docs/screenshots/07-climatizacao.png) | ![Mídia](docs/screenshots/08-midia.png) |
+| Climatização completa | Mídia com música generativa (WebAudio) |
+| ![Câmeras](docs/screenshots/09-cameras.png) | ![Carregadores](docs/screenshots/10-carregadores.png) |
+| Câmeras renderizadas da cena 3D | Carregadores na rota com SoC na chegada |
+| ![Arcade](docs/screenshots/11-arcade.png) | ![Tema claro](docs/screenshots/12-tema-claro-volante-virtual.png) |
+| Arcade (jogo original, só em P) | Tema claro + volante e pedais virtuais |
+| ![Software](docs/screenshots/13-software.png) | |
+| Software: versão, hardware e atualização simulada | |
 
 ## Rodar
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # testes do motor de física (Vitest)
+npm test         # testes do motor de física e da navegação (Vitest)
 npm run build    # build de produção + service worker
 ```
 
-Cenários de demonstração por URL: `?demo=parked|doors|charging|drive|autosteer|lanechange|night|rain`,
-câmera `?cam=threeQuarter|side|front|rear|top|rearLeft`, `?service=0` (recolhe o Modo Serviço),
-`?nocontrols` (oculta controles touch).
+Demonstrações por URL: `?demo=parked|doors|charging|drive|autosteer|lanechange|night|rain|trip`,
+`?app=camera|media|browser|arcade|energy|chargers|climate|settings`,
+`?tab=controls|pedals|charging|autopilot|display|safety|trips|software|service`,
+`?nav=charger|city`, `?theme=dark|light`, `?controls=0|1`, `?cam=threeQuarter|side|front|rear|top|rearLeft`.
 
 ## Controles
 
-- **iPad**: volante arrastável (multi-volta), pedais analógicos, stalk R/D/P/N, setas, alerta.
-  Gire/aproxime o carro em P com um ou dois dedos.
+- **iPad**: arraste o seletor da borda esquerda (cima = D, baixo = R, segurar = N, botão P);
+  volante virtual, pedais analógicos e setas (gaveta de apps → Volante virtual); arraste as
+  temperaturas e o volume no dock; gire/aproxime o carro em P com um ou dois dedos.
 - **Teclado**: `W/S/A/D` ou setas dirigem · `Espaço` freio · `E` stalk para baixo
   (D · 1× TACC · 2× Autosteer) · `Q` stalk para cima (R / desengata) · `P` park · `N` neutro ·
   `Z/X` setas · `H` alerta · `L` faróis · `K` limpador · `+/-` velocidade · `[ ]` distância ·

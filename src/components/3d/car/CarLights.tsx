@@ -94,7 +94,8 @@ export function CarLights() {
   useEffect(() => () => turnMaterials.forEach((m) => m.dispose()), [turnMaterials]);
 
   useFrame(() => {
-    const l = useCarStore.getState().lights;
+    const st = useCarStore.getState();
+    const l = st.lights;
     const blink = l.blinkerOn;
     const leftTurn = blink && (l.turnSignal === 'left' || l.hazards);
     const rightTurn = blink && (l.turnSignal === 'right' || l.hazards);
@@ -104,10 +105,11 @@ export function CarLights() {
     mats.reverse.emissiveIntensity = l.reverseLightsOn ? 4 : 0;
     const beam = l.lowBeamOn ? (l.highBeamOn ? 0.5 : 0.3) : 0;
     mats.beam.uniforms.uIntensity.value = beam;
-    for (const b of beams.current) if (b) b.visible = beam > 0;
+    // Feixe volumétrico só na cena de direção (no showroom parece um borrão).
+    for (const b of beams.current) if (b) b.visible = beam > 0 && st.drive.gear !== 'P';
     for (const s of spots.current) {
       if (!s) continue;
-      s.visible = l.lowBeamOn;
+      s.visible = l.lowBeamOn && st.drive.gear !== 'P';
       s.intensity = l.highBeamOn ? 220 : 120;
       s.distance = l.highBeamOn ? 90 : 55;
       s.angle = l.highBeamOn ? 0.42 : 0.5;

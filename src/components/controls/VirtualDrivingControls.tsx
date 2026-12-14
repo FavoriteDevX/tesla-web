@@ -48,7 +48,7 @@ function SteeringWheel() {
 
   return (
     <div
-      className="ctl relative flex h-36 w-36 items-center justify-center rounded-full"
+      className="ctl relative flex h-32 w-32 items-center justify-center rounded-full"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -96,7 +96,7 @@ function Pedal({ kind }: { kind: 'throttle' | 'brake' }) {
   const isBrake = kind === 'brake';
   return (
     <div
-      className={`ctl relative overflow-hidden rounded-2xl border border-white/15 bg-[rgba(28,28,30,0.72)] ${isBrake ? 'h-32 w-24' : 'h-40 w-16'}`}
+      className={`ctl relative overflow-hidden rounded-2xl border border-white/15 bg-[rgba(28,28,30,0.72)] ${isBrake ? 'h-28 w-20' : 'h-36 w-14'}`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -118,55 +118,58 @@ function Pedal({ kind }: { kind: 'throttle' | 'brake' }) {
   );
 }
 
-function StalkButton({ children, onClick, label, active }: { children: ReactNode; onClick: () => void; label: string; active?: boolean }) {
+function SmallButton({ children, onClick, label, active }: { children: ReactNode; onClick: () => void; label: string; active?: boolean }) {
   return (
     <button
       type="button"
       aria-label={label}
+      title={label}
       onClick={onClick}
-      className={`flex h-12 min-w-12 items-center justify-center rounded-xl border border-white/12 px-3 text-sm font-semibold backdrop-blur-md transition-transform active:scale-95 ${active ? 'bg-ui-accent text-white' : 'bg-[rgba(28,28,30,0.72)] text-ui-text'}`}
+      className={`flex h-11 w-11 items-center justify-center rounded-xl text-sm font-semibold backdrop-blur-md transition-transform active:scale-95 ${active ? 'bg-ui-accent text-white' : 'panel text-ui-text'}`}
     >
       {children}
     </button>
   );
 }
 
-export function VirtualDrivingControls({ serviceOpen = true }: { serviceOpen?: boolean }) {
+/**
+ * Controles de direção virtuais (iPad): volante à esquerda, pedais à direita, setas,
+ * Autopilot (equivale a puxar o stalk em D) e pisca-alerta. Marchas: seletor da borda.
+ */
+export function VirtualDrivingControls() {
   const car = useCarStore.getState;
   const signal = useCarStore((s) => s.lights.turnSignal);
   const hazards = useCarStore((s) => s.lights.hazards);
-  const gear = useCarStore((s) => s.drive.gear);
+  const ap = useCarStore((s) => s.autopilot.mode);
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-4 pb-4" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
-      <div className="pointer-events-auto flex items-end gap-3">
-        <SteeringWheel />
-        <div className="grid grid-cols-2 gap-2">
-          <StalkButton label="Stalk para cima (Ré / desengatar)" onClick={() => car().stalkUp()} active={gear === 'R'}>
-            <ChevronUp size={18} /> R
-          </StalkButton>
-          <StalkButton label="Stalk para baixo (Drive / Autopilot)" onClick={() => car().stalkDown()} active={gear === 'D'}>
-            <ChevronDown size={18} /> D
-          </StalkButton>
-          <StalkButton label="Park" onClick={() => car().shiftGear('P')} active={gear === 'P'}>
-            P
-          </StalkButton>
-          <StalkButton label="Neutro" onClick={() => car().shiftGear('N')} active={gear === 'N'}>
-            N
-          </StalkButton>
-          <StalkButton label="Seta esquerda" onClick={() => car().setTurnSignal('left')} active={signal === 'left'}>
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-3 pb-3">
+      <div className="pointer-events-auto flex flex-col items-start gap-2">
+        <div className="flex gap-2">
+          <SmallButton label="Seta esquerda" onClick={() => car().setTurnSignal('left')} active={signal === 'left'}>
             ◀
-          </StalkButton>
-          <StalkButton label="Seta direita" onClick={() => car().setTurnSignal('right')} active={signal === 'right'}>
+          </SmallButton>
+          <SmallButton label="Seta direita" onClick={() => car().setTurnSignal('right')} active={signal === 'right'}>
             ▶
-          </StalkButton>
+          </SmallButton>
+          <SmallButton label="Pisca-alerta" onClick={() => car().toggleHazards()} active={hazards}>
+            <TriangleAlert size={17} className={hazards ? 'text-white' : 'text-ui-alert'} />
+          </SmallButton>
         </div>
-        <StalkButton label="Pisca-alerta" onClick={() => car().toggleHazards()} active={hazards}>
-          <TriangleAlert size={18} className={hazards ? 'text-white' : 'text-ui-alert'} />
-        </StalkButton>
+        <SteeringWheel />
       </div>
-      <div className="pointer-events-auto flex items-end gap-3" style={{ marginRight: serviceOpen ? 316 : 0 }}>
-        <Pedal kind="brake" />
-        <Pedal kind="throttle" />
+      <div className="pointer-events-auto flex flex-col items-end gap-2">
+        <div className="flex gap-2">
+          <SmallButton label="Autopilot (puxar stalk)" onClick={() => car().stalkDown()} active={ap !== 'off'}>
+            <ChevronDown size={18} />
+          </SmallButton>
+          <SmallButton label="Desengatar Autopilot" onClick={() => car().stalkUp()}>
+            <ChevronUp size={18} />
+          </SmallButton>
+        </div>
+        <div className="flex items-end gap-2">
+          <Pedal kind="brake" />
+          <Pedal kind="throttle" />
+        </div>
       </div>
     </div>
   );

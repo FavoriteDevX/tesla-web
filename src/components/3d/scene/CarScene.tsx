@@ -16,14 +16,18 @@ import { PARKED_CAMERA } from './cameraPresets';
 import { SceneEnvironment } from './SceneEnvironment';
 import { Showroom } from './Showroom';
 
-function EgoFrame({ parked, children }: { parked: boolean; children: ReactNode }) {
+/**
+ * Quadro ego-cêntrico: carro na origem, mundo transformado pelo inverso da pose do ego.
+ * `rigid` = câmera presa ao carro (sem atraso de guinada), usado pelas câmeras do veículo.
+ */
+export function EgoFrame({ parked, rigid = false, children }: { parked: boolean; rigid?: boolean; children: ReactNode }) {
   const rotate = useRef<THREE.Group>(null);
   const translate = useRef<THREE.Group>(null);
   const car = useRef<THREE.Group>(null);
   const camYaw = useRef<number | null>(null);
   useFrame((_, dt) => {
     const w = useCarStore.getState().world;
-    if (camYaw.current === null || parked) camYaw.current = w.egoYaw;
+    if (camYaw.current === null || parked || rigid) camYaw.current = w.egoYaw;
     else camYaw.current += (w.egoYaw - camYaw.current) * (1 - Math.exp(-dt * 5));
     rotate.current?.rotation.set(0, -camYaw.current, 0);
     translate.current?.position.set(-w.egoX, 0, -w.egoZ);

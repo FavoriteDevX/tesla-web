@@ -77,7 +77,7 @@ export function stepBattery(prev: BatteryState, inp: BatteryStepInput, dt: numbe
   if (t > 38 || (inp.isDcFastCharging && t > 34)) {
     thermalMode = 'cooling';
     thermalW = clamp((t - 30) * 450, 600, 3500);
-  } else if ((inp.isDriving && t < 8) || (inp.isDcFastCharging && t < 24) || (inp.chargeInW > 0 && t < 5)) {
+  } else if ((inp.isDriving && t < 8) || (inp.isDcFastCharging && t < 24) || (inp.chargeInW > 0 && t < 5) || (prev.preconditioning && t < 30)) {
     thermalMode = 'heating';
     thermalW = inp.isDcFastCharging ? 6000 : 3500;
   }
@@ -140,6 +140,7 @@ export function createBattery(socPercent: number, packTempC: number): BatterySta
     packTempC,
     thermalPowerKw: 0,
     thermalMode: 'idle',
+    preconditioning: false,
     regenLimitKw: regenLimitKw(socPercent, packTempC),
     dischargeLimitKw: dischargeLimitKw(socPercent, packTempC, energyKwh),
     ratedRangeKm: (energyKwh * 1000) / SPEC.ratedConsumptionWhKm,

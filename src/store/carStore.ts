@@ -19,6 +19,7 @@ import type {
 import * as cmd from '@/sim/commands';
 import { createInitialState } from '@/sim/initialState';
 import { stepSimulation } from '@/sim/simulation';
+import { pushNotification } from '@/sim/alerts';
 import { isBrakeApplied } from './inputStore';
 
 export interface CarActions {
@@ -62,6 +63,9 @@ export interface CarActions {
   resetTrip: (which: 'tripA' | 'tripB') => void;
   clearCollision: () => void;
   dismissNotification: (id: number) => void;
+  setPreconditioning: (on: boolean) => void;
+  updateLights: (patch: Partial<Pick<VehicleSimState['lights'], 'autoHighBeam' | 'fogLights' | 'interiorAmbient'>>) => void;
+  notify: (code: string, severity: 'info' | 'warning' | 'critical', title: string, message: string, durationS?: number) => void;
   resetVehicle: () => void;
 }
 
@@ -119,6 +123,9 @@ export const useCarStore = create<CarStore>()(
         clearCollision: () => apply((s) => cmd.clearCollision(s)),
         dismissNotification: (id) => set((s) => ({ notifications: s.notifications.filter((n) => n.id !== id) })),
         resetVehicle: () => set({ ...createInitialState() }),
+        setPreconditioning: (on) => apply((s) => cmd.setPreconditioning(s, on)),
+        updateLights: (patch) => apply((s) => cmd.updateLights(s, patch)),
+        notify: (code, severity, title, message, durationS) => apply((s) => pushNotification(s, { code, severity, title, message, durationS })),
       };
     },
     {

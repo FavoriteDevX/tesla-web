@@ -340,3 +340,12 @@ export function clearCollision(state: VehicleSimState): VehicleSimState {
   return { ...state, world: { ...state.world, collision: false, collisionCooldownS: 0 }, lights: { ...state.lights, hazards: false } };
 }
 
+
+export function setPreconditioning(state: VehicleSimState, on: boolean): VehicleSimState {
+  if (state.battery.preconditioning === on) return state;
+  return { ...state, battery: { ...state.battery, preconditioning: on } };
+}
+
+export function updateLights(state: VehicleSimState, patch: Partial<Pick<VehicleSimState['lights'], 'autoHighBeam' | 'fogLights' | 'interiorAmbient'>>): VehicleSimState {
+  return { ...state, lights: { ...state.lights, ...patch } };
+}
