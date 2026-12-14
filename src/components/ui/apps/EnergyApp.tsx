@@ -1,12 +1,12 @@
-// App Energia: gráfico de consumo dos últimos 30 km, médias, autonomia projetada e
-// distribuição instantânea da potência (tração, clima, bateria, eletrônica).
+// Energy app: consumption chart for the last 30 km, averages, projected range and
+// instantaneous power split (traction, climate, battery, electronics).
 
 import { useMemo } from 'react';
 import { useCarStore } from '@/store/carStore';
 import { useEnergyStore } from '@/store/energyStore';
 import { AppWindow } from './AppWindow';
 
-// Eixo fixo: picos de arrancada (vários kWh/km por 100 m) são recortados no gráfico.
+// Fixed axis: launch peaks (several kWh/km over 100 m) are clipped in the chart.
 const Y_MAX = 500;
 const Y_MIN = -250;
 const clip = (v: number) => Math.min(Y_MAX, Math.max(Y_MIN, v));
@@ -28,16 +28,16 @@ function ConsumptionChart() {
   }, [samples]);
   const ratedY = 180 - ((rated - Y_MIN) / (Y_MAX - Y_MIN)) * 180;
   if (samples.length < 2) {
-    return <div className="flex h-[180px] items-center justify-center rounded-2xl bg-ui-surface-2 text-sm text-ui-muted">Dirija alguns quilômetros para ver o gráfico de consumo.</div>;
+    return <div className="flex h-[180px] items-center justify-center rounded-2xl bg-ui-surface-2 text-sm text-ui-muted">Drive a few kilometers to see the consumption chart.</div>;
   }
   return (
     <div className="relative rounded-2xl bg-ui-surface-2 p-3">
-      <svg viewBox="0 0 600 180" className="h-[180px] w-full" preserveAspectRatio="none" aria-label="Consumo nos últimos quilômetros">
+      <svg viewBox="0 0 600 180" className="h-[180px] w-full" preserveAspectRatio="none" aria-label="Consumption over the last kilometers">
         <path d={area} fill="#30d158" opacity="0.18" />
         <path d={path} fill="none" stroke="#30d158" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <line x1="0" x2="600" y1={ratedY} y2={ratedY} stroke="var(--muted)" strokeDasharray="6 6" vectorEffect="non-scaling-stroke" />
       </svg>
-      <div className="tabular absolute left-4 top-3 text-xs text-ui-muted">pico {Math.round(maxY)} Wh/km · eixo {Y_MIN}…{Y_MAX} · tracejado = nominal {rated}</div>
+      <div className="tabular absolute left-4 top-3 text-xs text-ui-muted">peak {Math.round(maxY)} Wh/km · axis {Y_MIN}…{Y_MAX} · dashed = rated {rated}</div>
     </div>
   );
 }
@@ -69,15 +69,15 @@ export function EnergyApp() {
   const electronicsKw = Math.max(0, b.auxPowerKw - climateKw - thermalKw);
   const total = Math.max(1, Math.abs(driveKw) + climateKw + thermalKw + electronicsKw);
   return (
-    <AppWindow title="Energia" size="lg">
+    <AppWindow title="Energy" size="lg">
       <div className="no-scrollbar h-full overflow-y-auto p-5">
         <ConsumptionChart />
         <div className="mt-4 grid grid-cols-4 gap-3">
           {[
-            ['Últimos 5 km', avg(5)],
-            ['Últimos 15 km', avg(15)],
-            ['Últimos 30 km', avg(30)],
-            ['Viagem atual', trip.distanceKm > 0.05 ? (trip.energyKwh * 1000) / trip.distanceKm : null],
+            ['Last 5 km', avg(5)],
+            ['Last 15 km', avg(15)],
+            ['Last 30 km', avg(30)],
+            ['Current drive', trip.distanceKm > 0.05 ? (trip.energyKwh * 1000) / trip.distanceKm : null],
           ].map(([label, v]) => (
             <div key={label as string} className="rounded-2xl bg-ui-surface-2 p-3">
               <div className="text-xs text-ui-muted">{label}</div>
@@ -87,22 +87,22 @@ export function EnergyApp() {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-ui-surface-2 p-4">
-            <div className="text-xs text-ui-muted">Autonomia projetada (consumo recente)</div>
+            <div className="text-xs text-ui-muted">Projected range (recent consumption)</div>
             <div className="tabular mt-1 text-2xl font-semibold">{Math.round(b.projectedRangeKm)} km</div>
-            <div className="tabular text-xs text-ui-muted">Nominal {Math.round(b.ratedRangeKm)} km · média {Math.round(b.avgConsumptionWhKm)} Wh/km</div>
+            <div className="tabular text-xs text-ui-muted">Rated {Math.round(b.ratedRangeKm)} km · average {Math.round(b.avgConsumptionWhKm)} Wh/km</div>
           </div>
           <div className="rounded-2xl bg-ui-surface-2 p-4">
-            <div className="text-xs text-ui-muted">Viagem atual</div>
+            <div className="text-xs text-ui-muted">Current drive</div>
             <div className="tabular mt-1 text-2xl font-semibold">{trip.distanceKm.toFixed(1)} km</div>
             <div className="tabular text-xs text-ui-muted">{trip.energyKwh.toFixed(2)} kWh · {Math.round(trip.durationS / 60)} min</div>
           </div>
         </div>
-        <h3 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-ui-muted">Agora</h3>
+        <h3 className="mb-2 mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-ui-muted">Now</h3>
         <div className="space-y-2">
-          <Bar label={driveKw < 0 ? 'Regeneração' : 'Tração'} kw={driveKw} total={total} color={driveKw < 0 ? '#30d158' : '#3e6ae1'} />
-          <Bar label="Climatização" kw={climateKw} total={total} color="#ff9f0a" />
-          <Bar label="Bateria (térmica)" kw={thermalKw} total={total} color="#bf5af2" />
-          <Bar label="Eletrônica" kw={electronicsKw} total={total} color="#8e8e93" />
+          <Bar label={driveKw < 0 ? 'Regeneration' : 'Drive'} kw={driveKw} total={total} color={driveKw < 0 ? '#30d158' : '#3e6ae1'} />
+          <Bar label="Climate" kw={climateKw} total={total} color="#ff9f0a" />
+          <Bar label="Battery (thermal)" kw={thermalKw} total={total} color="#bf5af2" />
+          <Bar label="Electronics" kw={electronicsKw} total={total} color="#8e8e93" />
         </div>
       </div>
     </AppWindow>

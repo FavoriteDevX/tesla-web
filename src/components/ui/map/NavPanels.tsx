@@ -1,5 +1,5 @@
-// Sobreposições do mapa: busca de destino, card de navegação turn-by-turn, detalhes de POI
-// e controles do mapa.
+// Map overlays: destination search, turn-by-turn navigation card, POI details
+// and map controls.
 
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, BatteryCharging, Building2, Coffee, Compass, LocateFixed, Minus, Navigation2, Plus, Search, X, Zap } from 'lucide-react';
@@ -46,19 +46,19 @@ export function NavSearch() {
             setQuery(e.target.value);
             setOpen(true);
           }}
-          placeholder="Navegar"
-          aria-label="Buscar destino"
+          placeholder="Navigate"
+          aria-label="Search destination"
           className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-ui-muted"
         />
         {open && (
-          <button type="button" aria-label="Fechar busca" className="flex h-10 w-10 items-center justify-center text-ui-muted" onClick={() => { setOpen(false); setQuery(''); }}>
+          <button type="button" aria-label="Close search" className="flex h-10 w-10 items-center justify-center text-ui-muted" onClick={() => { setOpen(false); setQuery(''); }}>
             <X size={18} />
           </button>
         )}
       </div>
       {open && (
         <div className="panel no-scrollbar mt-2 max-h-[52vh] overflow-y-auto rounded-2xl p-1">
-          {results.length === 0 && <div className="p-4 text-sm text-ui-muted">Nenhum resultado à frente na rota.</div>}
+          {results.length === 0 && <div className="p-4 text-sm text-ui-muted">No results ahead on the route.</div>}
           {results.map((p) => (
             <button
               key={p.id}
@@ -105,14 +105,14 @@ export function NavCard() {
           <div className="tabular mt-0.5 flex gap-3 text-xs text-ui-muted">
             <span>{formatDuration(route.etaS)}</span>
             <span>{formatDistance(route.remainingM, units)}</span>
-            <span>Chegada {arrivalClock(route.etaS)}</span>
+            <span>Arrival {arrivalClock(route.etaS)}</span>
           </div>
         </div>
-        <div className={`flex items-center gap-1 text-sm font-semibold ${lowArrival ? 'text-ui-alert' : 'text-ui-text'}`} title="Bateria prevista na chegada">
+        <div className={`flex items-center gap-1 text-sm font-semibold ${lowArrival ? 'text-ui-alert' : 'text-ui-text'}`} title="Predicted battery at arrival">
           <BatteryCharging size={16} />
           {Math.max(0, Math.round(route.arrivalSocPercent))}%
         </div>
-        <button type="button" aria-label="Encerrar navegação" onClick={() => setDestination(null)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-ui-surface-2">
+        <button type="button" aria-label="End navigation" onClick={() => setDestination(null)} className="flex h-11 w-11 items-center justify-center rounded-xl bg-ui-surface-2">
           <X size={18} />
         </button>
       </div>
@@ -135,23 +135,23 @@ export function PoiCard() {
           <div className="text-[15px] font-semibold">{poi.name}</div>
           <div className="text-xs text-ui-muted">{poi.subtitle}</div>
         </div>
-        <button type="button" aria-label="Fechar" className="flex h-9 w-9 items-center justify-center text-ui-muted" onClick={() => set({ selectedPoi: null })}>
+        <button type="button" aria-label="Close" className="flex h-9 w-9 items-center justify-center text-ui-muted" onClick={() => set({ selectedPoi: null })}>
           <X size={16} />
         </button>
       </div>
       <div className="tabular mt-3 flex gap-4 text-sm">
-        <span>{route.passed ? 'Ficou para trás' : formatDistance(route.remainingM, units)}</span>
+        <span>{route.passed ? 'Already passed' : formatDistance(route.remainingM, units)}</span>
         {!route.passed && <span>{formatDuration(route.etaS)}</span>}
-        {!route.passed && <span className={route.arrivalSocPercent < 10 ? 'text-ui-alert' : ''}>{Math.max(0, Math.round(route.arrivalSocPercent))}% na chegada</span>}
+        {!route.passed && <span className={route.arrivalSocPercent < 10 ? 'text-ui-alert' : ''}>{Math.max(0, Math.round(route.arrivalSocPercent))}% at arrival</span>}
       </div>
       {poi.kind === 'charger' && (
         <div className="mt-2 text-xs text-ui-muted">
-          {Math.max(1, (poi.stalls ?? 8) - 3)} de {poi.stalls} vagas livres · pré-condicionamento automático da bateria
+          {Math.max(1, (poi.stalls ?? 8) - 3)} of {poi.stalls} stalls free · automatic battery preconditioning
         </div>
       )}
       {!route.passed && (
         <button type="button" onClick={() => setDestination(poi)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-ui-accent text-sm font-semibold text-white">
-          <Navigation2 size={16} /> Navegar
+          <Navigation2 size={16} /> Navigate
         </button>
       )}
     </div>
@@ -169,21 +169,21 @@ export function MapControls() {
   return (
     <div className="pointer-events-auto flex flex-col gap-2">
       <div className="panel flex flex-col overflow-hidden rounded-2xl">
-        <button type="button" className={btn} aria-label={headingUp ? 'Norte para cima' : 'Rumo para cima'} onClick={() => set({ mapHeadingUp: !headingUp })}>
+        <button type="button" className={btn} aria-label={headingUp ? 'North up' : 'Heading up'} onClick={() => set({ mapHeadingUp: !headingUp })}>
           <Compass size={20} className={headingUp ? 'text-ui-accent' : ''} />
         </button>
-        <button type="button" className={btn} aria-label="Carregadores" onClick={() => { set({ showChargers: !chargers }); }} onDoubleClick={() => toggleApp('chargers')}>
+        <button type="button" className={btn} aria-label="Chargers" onClick={() => { set({ showChargers: !chargers }); }} onDoubleClick={() => toggleApp('chargers')}>
           <Zap size={20} className={chargers ? 'text-ui-alert' : 'text-ui-muted'} />
         </button>
-        <button type="button" className={btn} aria-label="Aproximar" onClick={() => zoom(1)}>
+        <button type="button" className={btn} aria-label="Zoom in" onClick={() => zoom(1)}>
           <Plus size={20} />
         </button>
-        <button type="button" className={btn} aria-label="Afastar" onClick={() => zoom(-1)}>
+        <button type="button" className={btn} aria-label="Zoom out" onClick={() => zoom(-1)}>
           <Minus size={20} />
         </button>
       </div>
       {!follow && (
-        <button type="button" aria-label="Recentralizar" onClick={() => set({ mapFollow: true })} className="panel flex h-12 w-12 items-center justify-center rounded-2xl text-ui-accent">
+        <button type="button" aria-label="Recenter" onClick={() => set({ mapFollow: true })} className="panel flex h-12 w-12 items-center justify-center rounded-2xl text-ui-accent">
           <LocateFixed size={20} />
         </button>
       )}

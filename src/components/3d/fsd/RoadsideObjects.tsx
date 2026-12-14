@@ -1,4 +1,4 @@
-// Cones das zonas de obras (instanciados) e placas de limite de velocidade (textura em canvas).
+// Work-zone cones (instanced) and speed limit signs (canvas texture).
 
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';

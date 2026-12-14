@@ -1,5 +1,5 @@
-// TPMS: temperatura do pneu (aquece com velocidade e frenagem) e pressão pela lei de
-// Gay-Lussac sobre a pressão absoluta; vazamento lento simulável.
+// TPMS: tire temperature (heats with speed and braking) and pressure via
+// Gay-Lussac's law on absolute pressure; simulated slow leak.
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import { TIRE_IDS, type TireId, type TireState } from '@/types/vehicle';

@@ -1,6 +1,6 @@
-// Motor de música generativa (WebAudio): estações com progressões, baixo, pad, arpejo e
-// bateria sintetizados em tempo real — funciona offline, sem arquivos de áudio.
-// Agendador com antecipação (lookahead) para tempo estável.
+// Generative music engine (WebAudio): stations with progressions, bass, pad, arpeggio and
+// drums synthesized in real time — works offline, with no audio files.
+// Lookahead scheduler for stable timing.
 
 import { createRng, type Rng } from '@/sim/random';
 
@@ -8,10 +8,10 @@ export interface Station {
   name: string;
   genre: string;
   bpm: number;
-  /** Nota MIDI da tônica. */
+  /** MIDI note of the tonic. */
   root: number;
   scale: number[];
-  /** Graus da escala para cada compasso (4 compassos). */
+  /** Scale degrees for each bar (4 bars). */
   progression: number[];
   colors: [string, string];
   drums: boolean;
@@ -19,17 +19,17 @@ export interface Station {
 }
 
 export const STATIONS: Station[] = [
-  { name: 'Rodovia Noturna', genre: 'Synthwave', bpm: 98, root: 45, scale: [0, 2, 3, 5, 7, 8, 10], progression: [0, 5, 3, 4], colors: ['#ff3cac', '#2b86c5'], drums: true, arpWave: 'sawtooth' },
-  { name: 'Garoa', genre: 'Lo-fi', bpm: 76, root: 50, scale: [0, 2, 4, 5, 7, 9, 11], progression: [1, 4, 0, 5], colors: ['#f6d365', '#7f6b52'], drums: true, arpWave: 'triangle' },
-  { name: 'Horizonte', genre: 'Ambiente', bpm: 62, root: 48, scale: [0, 2, 4, 7, 9], progression: [0, 3, 4, 2], colors: ['#43e97b', '#38f9d7'], drums: false, arpWave: 'sine' },
-  { name: 'Pista Livre', genre: 'Eletrônica', bpm: 122, root: 41, scale: [0, 2, 3, 5, 7, 8, 10], progression: [0, 0, 5, 6], colors: ['#8e2de2', '#4a00e0'], drums: true, arpWave: 'square' },
+  { name: 'Night Highway', genre: 'Synthwave', bpm: 98, root: 45, scale: [0, 2, 3, 5, 7, 8, 10], progression: [0, 5, 3, 4], colors: ['#ff3cac', '#2b86c5'], drums: true, arpWave: 'sawtooth' },
+  { name: 'Drizzle', genre: 'Lo-fi', bpm: 76, root: 50, scale: [0, 2, 4, 5, 7, 9, 11], progression: [1, 4, 0, 5], colors: ['#f6d365', '#7f6b52'], drums: true, arpWave: 'triangle' },
+  { name: 'Horizon', genre: 'Ambient', bpm: 62, root: 48, scale: [0, 2, 4, 7, 9], progression: [0, 3, 4, 2], colors: ['#43e97b', '#38f9d7'], drums: false, arpWave: 'sine' },
+  { name: 'Open Lane', genre: 'Electronic', bpm: 122, root: 41, scale: [0, 2, 3, 5, 7, 8, 10], progression: [0, 0, 5, 6], colors: ['#8e2de2', '#4a00e0'], drums: true, arpWave: 'square' },
 ];
 
 export const TRACK_TITLES = [
-  ['Faixa da Esquerda', 'Neon no Retrovisor', 'Pedágio 2049', 'Regen Total'],
-  ['Para-brisa', 'Café na Parada', 'Limpador Intermitente', 'Asfalto Molhado'],
-  ['Serra ao Amanhecer', 'Campo Aberto', 'Céu de Vidro', 'Silêncio Elétrico'],
-  ['Zero a Cem', 'Torque Instantâneo', 'Ultrapassagem', 'Linha de Chegada'],
+  ['Left Lane', 'Neon in the Mirror', 'Toll Plaza 2049', 'Full Regen'],
+  ['Windshield', 'Coffee Stop', 'Intermittent Wipers', 'Wet Asphalt'],
+  ['Mountain Sunrise', 'Open Field', 'Glass Sky', 'Electric Silence'],
+  ['Zero to Sixty', 'Instant Torque', 'Overtake', 'Finish Line'],
 ];
 
 export const TRACK_LENGTH_S = 150;
@@ -92,7 +92,7 @@ export class MusicEngine {
     void this.ctx?.suspend();
   }
 
-  /** Segundos decorridos na faixa atual. */
+  /** Seconds elapsed in the current track. */
   position(): number {
     return this.ctx && this.playing ? this.ctx.currentTime - this.startedAt : 0;
   }
@@ -126,7 +126,7 @@ export class MusicEngine {
     const chord = this.chordNotes(bar);
     if (inBar === 0) this.pad(chord, t, sixteenth * 16);
     if (inBar % 4 === 0 || (st.bpm > 110 && inBar % 2 === 0)) this.bass(chord[0] - 24, t, sixteenth * (st.bpm > 110 ? 2 : 3.5));
-    if (st.genre !== 'Ambiente' || inBar % 2 === 0) {
+    if (st.genre !== 'Ambient' || inBar % 2 === 0) {
       const idx = this.arpPattern[inBar];
       if (idx < 4 && (inBar % 2 === 0 || this.rng() > 0.45)) this.pluck(chord[idx] + 12, t, sixteenth * 1.6, st.arpWave);
     }
@@ -230,7 +230,7 @@ export class MusicEngine {
 
 export const musicEngine = new MusicEngine();
 
-/** Capa gerada (degradê + formas) como data URL — sem imagens externas. */
+/** Generated cover art (gradient + shapes) as a data URL — no external images. */
 export function coverArt(stationIndex: number, trackIndex: number, size = 240): string {
   const st = STATIONS[stationIndex % STATIONS.length];
   const c = document.createElement('canvas');

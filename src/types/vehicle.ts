@@ -1,4 +1,4 @@
-// Tipos do domínio do veículo. Todas as grandezas internas em SI (ver CLAUDE.md).
+// Vehicle domain types. All internal quantities are SI (see CLAUDE.md).
 
 export type Gear = 'P' | 'R' | 'N' | 'D';
 
@@ -37,35 +37,35 @@ export type TrafficVehicleType = 'sedan' | 'suv' | 'hatch' | 'pickup' | 'truck' 
 
 export interface DriveState {
   gear: Gear;
-  /** Velocidade longitudinal assinada (m/s). Negativa em ré. */
+  /** Signed longitudinal speed (m/s). Negative in reverse. */
   speedMps: number;
-  /** Aceleração longitudinal no referencial do carro (m/s²). */
+  /** Longitudinal acceleration in the vehicle frame (m/s²). */
   accelerationMps2: number;
   lateralAccelerationMps2: number;
   yawRateRadS: number;
-  /** Pedais efetivos após filtragem (0..1). */
+  /** Effective pedal positions after filtering (0..1). */
   throttle: number;
   brake: number;
-  /** Ângulo do volante (graus, positivo = esquerda). */
+  /** Steering wheel angle (degrees, positive = left). */
   steeringWheelDeg: number;
-  /** Ângulo médio das rodas dianteiras (modelo bicicleta, graus, positivo = esquerda). */
+  /** Mean front road-wheel angle (bicycle model, degrees, positive = left). */
   roadWheelDeg: number;
   tractionForceN: number;
   regenForceN: number;
   frictionBrakeForceN: number;
-  /** Potência mecânica do motor nas rodas (kW, negativa em regen). */
+  /** Mechanical motor power at the wheels (kW, negative while regenerating). */
   motorPowerKw: number;
   motorRpm: number;
-  /** Ângulo de rotação acumulado das rodas (rad) — usado pela renderização. */
+  /** Accumulated wheel rotation angle (rad) — used for rendering. */
   wheelRotationRad: number;
   holdActive: boolean;
   creepActive: boolean;
   regenLimited: boolean;
-  /** Aceleração limitada por obstáculo próximo. */
+  /** Acceleration limited by a nearby obstacle. */
   obstacleAccelLimited: boolean;
-  /** Controle de tração limitando torque (pista molhada / aderência). */
+  /** Traction control limiting torque (wet road / low grip). */
   tractionControlActive: boolean;
-  /** Motorista acelerando acima do comando do TACC. */
+  /** Driver pressing the accelerator above the TACC command. */
   driverOverride: boolean;
   odometerKm: number;
   driveTimeS: number;
@@ -77,21 +77,21 @@ export interface BatteryState {
   socPercent: number;
   packVoltageV: number;
   packCurrentA: number;
-  /** Positiva = descarga. */
+  /** Positive = discharge. */
   packPowerKw: number;
   packTempC: number;
-  /** Aquecimento/resfriamento ativo do pack (kW elétricos). */
+  /** Active pack heating/cooling (electrical kW). */
   thermalPowerKw: number;
   thermalMode: 'idle' | 'heating' | 'cooling';
-  /** Pré-condicionamento para carga rápida solicitado pela navegação. */
+  /** Fast-charge preconditioning requested by navigation. */
   preconditioning: boolean;
   regenLimitKw: number;
   dischargeLimitKw: number;
   ratedRangeKm: number;
   projectedRangeKm: number;
-  /** Consumo médio móvel (Wh/km), ponderado pela distância. */
+  /** Distance-weighted moving average consumption (Wh/km). */
   avgConsumptionWhKm: number;
-  /** Consumo instantâneo (Wh/km); 0 quando parado. */
+  /** Instantaneous consumption (Wh/km); 0 when stopped. */
   instantConsumptionWhKm: number;
   auxPowerKw: number;
 }
@@ -100,7 +100,7 @@ export interface ChargingState {
   cable: ChargerType | null;
   status: ChargeStatus;
   limitPercent: number;
-  /** Limite de corrente AC configurado (A). */
+  /** Configured AC current limit (A). */
   acCurrentLimitA: number;
   powerKw: number;
   voltageV: number;
@@ -110,16 +110,16 @@ export interface ChargingState {
   minutesToLimit: number;
   cableLatched: boolean;
   portLed: ChargePortLed;
-  /** Tempo restante (s) para a porta de carga fechar sozinha após desconectar. */
+  /** Time left (s) before the charge port closes by itself after unplugging. */
   portAutoCloseInS: number | null;
-  /** Tempo de handshake restante (s). */
+  /** Remaining handshake time (s). */
   handshakeRemainingS: number;
 }
 
 export interface ClosureState {
-  /** Comando: deseja aberto. */
+  /** Command: wants open. */
   open: boolean;
-  /** Posição real 0 (fechado) .. 1 (aberto), animada pelos atuadores simulados. */
+  /** Actual position 0 (closed) .. 1 (open), animated by the simulated actuators. */
   position: number;
 }
 
@@ -141,25 +141,25 @@ export interface LightsState {
   turnSignal: TurnSignal;
   hazards: boolean;
   interiorAmbient: boolean;
-  /** Estados resultantes (atuadores). */
+  /** Resulting states (actuators). */
   lowBeamOn: boolean;
   highBeamOn: boolean;
   drlOn: boolean;
   positionLightsOn: boolean;
   brakeLightsOn: boolean;
   reverseLightsOn: boolean;
-  /** Fase do pisca (true = lâmpada acesa). */
+  /** Blinker phase (true = lamp lit). */
   blinkerOn: boolean;
   blinkerTimerS: number;
-  /** Rastreio de auto-cancelamento da seta. */
+  /** Turn-signal self-cancel tracking. */
   signalPeakSteerDeg: number;
 }
 
 export interface WiperState {
   mode: WiperMode;
-  /** Velocidade efetiva 0 (parado) .. 4. */
+  /** Effective speed 0 (stopped) .. 4. */
   activeLevel: number;
-  /** Fase do braço 0..1 (0 = repouso, 1 = topo do curso). */
+  /** Arm phase 0..1 (0 = parked, 1 = top of the stroke). */
   armPosition: number;
   cycleTimerS: number;
   sweeping: boolean;
@@ -184,15 +184,15 @@ export interface ClimateState {
   overheatProtection: OverheatProtection;
   cabinTempC: number;
   hvacPowerKw: number;
-  /** Fluxo térmico entregue à cabine (kW, + aquecendo, − resfriando). */
+  /** Heat flow delivered to the cabin (kW, + heating, − cooling). */
   hvacHeatFlowKw: number;
   overheatProtectionActive: boolean;
 }
 
 export interface TireState {
-  /** Pressão manométrica atual (psi). */
+  /** Current gauge pressure (psi). */
   pressurePsi: number;
-  /** Pressão a frio de referência (20 °C) (psi). */
+  /** Cold reference pressure at 20 °C (psi). */
   coldPressurePsi: number;
   tempC: number;
   leakRatePsiPerMin: number;
@@ -209,9 +209,9 @@ export interface EnvironmentState {
   outsideTempC: number;
   outsideTempOffsetC: number;
   sunElevationDeg: number;
-  /** Densidade de tráfego 0..1 (0 = via vazia). */
+  /** Traffic density 0..1 (0 = empty road). */
   trafficDensity: number;
-  /** 0 (noite) .. 1 (pleno sol). */
+  /** 0 (night) .. 1 (full sun). */
   ambientLight: number;
   isDark: boolean;
 }
@@ -228,7 +228,7 @@ export interface TrafficVehicle {
   targetLane: number;
   laneChangeProgress: number;
   speedMps: number;
-  /** Fator sobre o limite de velocidade (personalidade do motorista). */
+  /** Factor over the speed limit (driver personality). */
   speedFactor: number;
   desiredSpeedMps: number;
   accelMps2: number;
@@ -253,7 +253,7 @@ export interface WorldState {
   collisionCooldownS: number;
   traffic: TrafficVehicle[];
   nextTrafficId: number;
-  /** Distância livre medida pelos sensores (m) à frente/atrás (park assist). */
+  /** Free distance measured by the sensors (m) ahead/behind (park assist). */
   parkAssistFrontM: number | null;
   parkAssistRearM: number | null;
 }
@@ -284,7 +284,7 @@ export interface AutopilotState {
   blindSpotRight: boolean;
   laneDeparture: 'none' | 'left' | 'right';
   handsOnTimerS: number;
-  /** Tempo contínuo de esterço do motorista com Autosteer ativo (override). */
+  /** Continuous driver steering time while Autosteer is active (override). */
   steerOverrideTimerS: number;
   nagLevel: 0 | 1 | 2;
   strikes: number;
@@ -293,9 +293,9 @@ export interface AutopilotState {
   stoppedHoldS: number;
   resumeRequired: boolean;
   speedLimitExceeded: boolean;
-  /** Ângulo de volante comandado pelo Autosteer (graus). */
+  /** Steering wheel angle commanded by Autosteer (degrees). */
   commandedSteerDeg: number;
-  /** Trajetória planejada (d alvo) para renderização. */
+  /** Planned trajectory (target d) for rendering. */
   plannedTargetD: number;
 }
 
@@ -373,14 +373,14 @@ export interface VehicleSimState {
   lastWallClockMs: number;
 }
 
-/** Entradas brutas do motorista (teclado + controles virtuais), por passo. */
+/** Raw driver inputs (keyboard + virtual controls), per step. */
 export interface DriverInput {
   throttle: number;
   brake: number;
-  /** Volante absoluto normalizado (−1..1, positivo = esquerda) quando o dedo está no volante. */
+  /** Normalized absolute steering wheel (−1..1, positive = left) while a finger is on the wheel. */
   steeringAbsolute: number | null;
-  /** Taxa de esterço por teclado (−1, 0, 1; positivo = esquerda). */
+  /** Keyboard steering rate (−1, 0, 1; positive = left). */
   steeringRate: number;
-  /** Momento (s de simulação) do último toque/força no volante. */
+  /** Time (simulation s) of the last steering touch/torque. */
   lastSteerTouchS: number;
 }

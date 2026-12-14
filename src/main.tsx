@@ -8,11 +8,11 @@ registerServiceWorker();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Elemento #root ausente');
-// Sem StrictMode: o duplo mount de efeitos em dev conflita com as raízes React criadas
-// pelo <Html> do drei (botões 3D) no React 19. Produção não é afetada.
+// No StrictMode: the double effect mount in dev conflicts with the React roots created
+// by drei <Html> (3D buttons) in React 19. Production is not affected.
 createRoot(root).render(<App />);
 
-// Acesso de depuração/E2E à store apenas em desenvolvimento.
+// Debug/E2E access to the store in development only.
 if (import.meta.env.DEV) {
   void import('./store/carStore').then(({ useCarStore }) => {
     window.__car = useCarStore;

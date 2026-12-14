@@ -1,4 +1,4 @@
-// Botões flutuantes ancorados no carro (modo P): frunk, porta-malas, trava e porta de carga.
+// Floating buttons anchored to the car (P mode): frunk, trunk, lock and charge port.
 
 import { Html } from '@react-three/drei';
 import { Lock, LockOpen, Zap } from 'lucide-react';
@@ -24,8 +24,8 @@ function HotspotButton({ children, onClick, active, label }: { children: ReactNo
 }
 
 /**
- * `portal`: contêiner DOM estável. Sem ele, o <Html> do drei troca de alvo quando os eventos
- * do Canvas conectam e recria as raízes React durante o render (botões somem).
+ * `portal`: stable DOM container. Without it, drei <Html> switches target when the Canvas
+ * events connect and recreates React roots during render (the buttons disappear).
  */
 export function ParkedHotspots({ portal }: { portal: RefObject<HTMLElement> }) {
   const frunk = useCarStore((s) => s.body.closures.frunk.open);
@@ -38,24 +38,24 @@ export function ParkedHotspots({ portal }: { portal: RefObject<HTMLElement> }) {
     <group name="hotspots">
       <Html position={[0, 1.0, uToZ(0.85)]} center zIndexRange={[20, 0]} portal={portal}>
         <HotspotButton label="Frunk" active={frunk} onClick={() => a().toggleClosure('frunk')}>
-          <span className="hotspot-small">{frunk ? 'Fechar' : 'Abrir'}</span>
+          <span className="hotspot-small">{frunk ? 'Close' : 'Open'}</span>
           <span className="hotspot-title">Frunk</span>
         </HotspotButton>
       </Html>
       <Html position={[0, 1.22, uToZ(4.35)]} center zIndexRange={[20, 0]} portal={portal}>
-        <HotspotButton label="Porta-malas" active={trunk} onClick={() => a().toggleClosure('trunk')}>
-          <span className="hotspot-small">{trunk ? 'Fechar' : 'Abrir'}</span>
-          <span className="hotspot-title">Porta-malas</span>
+        <HotspotButton label="Trunk" active={trunk} onClick={() => a().toggleClosure('trunk')}>
+          <span className="hotspot-small">{trunk ? 'Close' : 'Open'}</span>
+          <span className="hotspot-title">Trunk</span>
         </HotspotButton>
       </Html>
       <Html position={[0, 1.75, uToZ(2.75)]} center zIndexRange={[20, 0]} portal={portal}>
-        <HotspotButton label={locked ? 'Destravar' : 'Travar'} active={!locked} onClick={() => a().toggleLock()}>
+        <HotspotButton label={locked ? 'Unlock' : 'Lock'} active={!locked} onClick={() => a().toggleLock()}>
           {locked ? <Lock size={22} strokeWidth={2} /> : <LockOpen size={22} strokeWidth={2} />}
         </HotspotButton>
       </Html>
       <Html position={[-1.08, 0.95, uToZ(4.3)]} center zIndexRange={[20, 0]} portal={portal}>
         <HotspotButton
-          label="Porta de carregamento"
+          label="Charge port"
           active={port}
           onClick={() => (cable ? a().unplugCharger() : a().toggleClosure('chargePort'))}
         >

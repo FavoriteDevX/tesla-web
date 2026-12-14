@@ -1,11 +1,11 @@
-// Iluminação externa: farol automático (luz ambiente/chuva), farol alto automático,
-// pisca com auto-cancelamento pelo retorno do volante, luzes de freio e de ré.
+// Exterior lighting: automatic headlights (ambient light/rain), automatic high beams,
+// turn signals self-cancelling as the wheel returns, brake and reverse lights.
 
 import type { Gear, LightsState } from '@/types/vehicle';
 
-/** Período do pisca (~83 ciclos/min). */
+/** Blinker period (~83 cycles/min). */
 export const BLINKER_PERIOD_S = 0.72;
-/** Desaceleração por regeneração que acende a luz de freio. */
+/** Regenerative deceleration that turns on the brake lights. */
 export const REGEN_BRAKE_LIGHT_DECEL = 1.3;
 
 export interface LightsStepInput {
@@ -20,9 +20,9 @@ export interface LightsStepInput {
   holdActive: boolean;
   aebActive: boolean;
   steeringWheelDeg: number;
-  /** Há veículo à frente dentro do alcance do farol alto. */
+  /** There is a vehicle ahead within high-beam range. */
   vehicleAheadWithin200m: boolean;
-  /** Troca de faixa do Autopilot em curso: não auto-cancelar pela direção. */
+  /** Autopilot lane change in progress: do not self-cancel from steering. */
   autopilotLaneChange: boolean;
 }
 
@@ -30,7 +30,7 @@ export function stepLights(prev: LightsState, inp: LightsStepInput, dt: number):
   const l: LightsState = { ...prev };
   const driving = inp.gear !== 'P';
 
-  // Pisca / alerta.
+  // Turn signal / hazards.
   if (l.turnSignal !== 'off' || l.hazards) {
     l.blinkerTimerS = (l.blinkerTimerS + dt) % BLINKER_PERIOD_S;
     l.blinkerOn = l.blinkerTimerS < BLINKER_PERIOD_S / 2;
@@ -39,7 +39,7 @@ export function stepLights(prev: LightsState, inp: LightsStepInput, dt: number):
     l.blinkerOn = false;
   }
 
-  // Auto-cancelamento: volante passou de 90° no sentido da seta e voltou abaixo de 15°.
+  // Self-cancel: the wheel went past 90° in the signal direction and came back below 15°.
   if (l.turnSignal !== 'off' && !inp.autopilotLaneChange) {
     const signed = l.turnSignal === 'left' ? inp.steeringWheelDeg : -inp.steeringWheelDeg;
     l.signalPeakSteerDeg = Math.max(l.signalPeakSteerDeg, signed);

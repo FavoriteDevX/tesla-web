@@ -1,5 +1,5 @@
-// Sincroniza o motor de áudio com o estado da UI: play/pause, estação, faixa e volume;
-// avança a faixa ao terminar.
+// Syncs the audio engine with UI state: play/pause, station, track and volume;
+// advances the track when it ends.
 
 import { useEffect } from 'react';
 import { useUiStore } from '@/store/uiStore';

@@ -1,4 +1,4 @@
-// Piso do modo estacionado: disco com degradê radial e sombra de contato sob o carro.
+// Parked-mode floor: disc with a radial gradient and a contact shadow under the car.
 
 import { ContactShadows } from '@react-three/drei';
 import { useMemo } from 'react';

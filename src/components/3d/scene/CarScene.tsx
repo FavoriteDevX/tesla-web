@@ -1,5 +1,5 @@
-// Canvas principal: carro na origem (cena ego-cêntrica), mundo de direção transformado pelo
-// inverso da pose do ego, showroom em P, câmera órbita/perseguição.
+// Main canvas: car at the origin (ego-centric scene), driving world transformed by the
+// inverse ego pose, showroom in P, orbit/chase camera.
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useRef, type ReactNode, type RefObject } from 'react';
@@ -17,8 +17,8 @@ import { SceneEnvironment } from './SceneEnvironment';
 import { Showroom } from './Showroom';
 
 /**
- * Quadro ego-cêntrico: carro na origem, mundo transformado pelo inverso da pose do ego.
- * `rigid` = câmera presa ao carro (sem atraso de guinada), usado pelas câmeras do veículo.
+ * Ego-centric frame: car at the origin, world transformed by the inverse ego pose.
+ * `rigid` = camera fixed to the car (no yaw lag), used by the vehicle cameras.
  */
 export function EgoFrame({ parked, rigid = false, children }: { parked: boolean; rigid?: boolean; children: ReactNode }) {
   const rotate = useRef<THREE.Group>(null);

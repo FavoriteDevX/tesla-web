@@ -1,17 +1,17 @@
-// Geometria procedural da carroceria (fastback sedã, desenho próprio).
-// Superfície paramétrica P(u, q): u = metros desde o para-choque dianteiro (0..L),
-// q = índice ao longo da meia-seção (0 = centro inferior … TOP = centro do teto).
-// A grade completa é "loftada" uma vez; carroceria, vidros, portas, frunk e porta-malas
-// são recortes (buckets) da mesma grade — encaixam sem frestas e abrem pelo pivô.
+// Procedural body geometry (fastback sedan, original design).
+// Parametric surface P(u, q): u = meters from the front bumper (0..L),
+// q = index along the half-section (0 = bottom center … TOP = roof center).
+// The full grid is lofted once; body, glass, doors, frunk and trunk are cut-outs
+// (buckets) of the same grid — they fit without gaps and open around their pivot.
 
 import * as THREE from 'three';
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 
-// ------------------------------------------------------------------ perfis
+// ------------------------------------------------------------------ profiles
 
 type Table = readonly (readonly [number, number])[];
 
-/** Interpolação cúbica de Hermite com tangentes por diferenças finitas (Catmull-Rom não uniforme). */
+/** Cubic Hermite interpolation with finite-difference tangents (non-uniform Catmull-Rom). */
 function smooth(table: Table, x: number): number {
   const n = table.length;
   if (x <= table[0][0]) return table[0][1];
@@ -42,7 +42,7 @@ const sstep = (a: number, b: number, x: number) => {
 export const BODY_LENGTH = SPEC.lengthM;
 export const FRONT_AXLE_U = SPEC.frontOverhangM + 0.02;
 export const REAR_AXLE_U = FRONT_AXLE_U + SPEC.wheelbaseM;
-/** u → z local (origem no centro do entre-eixos; frente em −Z). */
+/** u → local z (origin at the wheelbase center; front at −Z). */
 export const uToZ = (u: number): number => u - (FRONT_AXLE_U + SPEC.wheelbaseM / 2);
 
 const TOP_LINE: Table = [
@@ -64,7 +64,7 @@ export const WINDSHIELD_U = 1.7;
 export const REAR_GLASS_END_U = 4.15;
 const ARCH_RADIUS = 0.39;
 
-// ------------------------------------------------------------------ seção
+// ------------------------------------------------------------------ section
 
 const N_BOTTOM = 4;
 const N_CORNER = 4;
@@ -101,7 +101,7 @@ function endScale(u: number): number {
   return 1;
 }
 
-/** Meia-seção (lado direito, x ≥ 0) na estação u: HALF_COUNT pontos [x, y]. */
+/** Half-section (right side, x ≥ 0) at station u: HALF_COUNT [x, y] points. */
 export function halfSection(u: number): Float64Array {
   const pts = new Float64Array(HALF_COUNT * 2);
   const zb = smooth(BOTTOM_LINE, u);
@@ -110,7 +110,7 @@ export function halfSection(u: number): Float64Array {
   const w = smooth(HALF_WIDTH, u);
   const cab = cabinFactor(u);
   const inset = 0.13 * cab;
-  // Expoente da superelipse superior: capô mais plano, estufa com laterais mais verticais.
+  // Upper superellipse exponent: flatter hood, greenhouse with more vertical sides.
   const n = 3.4 + 0.5 * cab;
   const span = Math.max(zs - zb, 0.05);
   const rc = Math.min(0.1, 0.3 * span);
@@ -145,7 +145,7 @@ export function halfSection(u: number): Float64Array {
     const s = Math.pow(Math.sin(phi), 2 / n);
     put(wUp * (i === N_UPPER - 1 ? 0 : c), zs + h * s);
   }
-  // Fechamento das extremidades (nariz e traseira) e recorte das caixas de roda.
+  // Close the ends (nose and tail) and cut the wheel arches.
   const f = endScale(u);
   const fv = Math.sqrt(f);
   const yc = (zb + top) / 2;
@@ -159,12 +159,12 @@ export function halfSection(u: number): Float64Array {
   return pts;
 }
 
-// ------------------------------------------------------------------ grade
+// ------------------------------------------------------------------ grid
 
 export const STATIONS = 124;
 export const RING = HALF_COUNT * 2 - 2;
 
-/** Índice da meia-seção e lado para um índice de anel. */
+/** Half-section index and side for a ring index. */
 export function ringToHalf(j: number): { q: number; side: 1 | -1 } {
   if (j < HALF_COUNT) return { q: j, side: 1 };
   return { q: RING - j, side: -1 };
@@ -184,7 +184,7 @@ export function buildBodyGrid(): BodyGrid {
   const stationU = new Float64Array(STATIONS);
   for (let i = 0; i < STATIONS; i++) {
     const t = i / (STATIONS - 1);
-    // Mais estações nas extremidades (curvatura maior): du/dt = 1 − 0,45·cos(2πt).
+    // More stations at the ends (higher curvature): du/dt = 1 − 0.45·cos(2πt).
     const u = BODY_LENGTH * (t - (0.45 * Math.sin(2 * Math.PI * t)) / (2 * Math.PI));
     stationU[i] = Math.min(BODY_LENGTH, Math.max(0, u));
     const sec = halfSection(stationU[i]);
@@ -197,7 +197,7 @@ export function buildBodyGrid(): BodyGrid {
       positions[o + 2] = z;
     }
   }
-  // Normais suaves a partir da malha completa.
+  // Smooth normals from the full mesh.
   const index: number[] = [];
   for (let i = 0; i < STATIONS - 1; i++) {
     for (let j = 0; j < RING; j++) {
@@ -257,7 +257,7 @@ function bucketFor(uMid: number, q: number, side: 1 | -1): PanelId {
   return 'body';
 }
 
-/** Gera uma BufferGeometry por painel; `pivots` desloca os vértices para o pivô do painel. */
+/** Builds one BufferGeometry per panel; `pivots` offsets the vertices to the panel pivot. */
 export function buildPanels(pivots: Partial<Record<PanelId, THREE.Vector3>>): Record<PanelId, THREE.BufferGeometry> {
   const grid = buildBodyGrid();
   const buckets = new Map<PanelId, { map: Map<number, number>; pos: number[]; nor: number[]; idx: number[] }>();
@@ -309,9 +309,9 @@ export function buildPanels(pivots: Partial<Record<PanelId, THREE.Vector3>>): Re
   return out;
 }
 
-// ------------------------------------------------------------------ amostragem de superfície
+// ------------------------------------------------------------------ surface sampling
 
-/** Ponto da superfície em (u, q fracionário) no lado `side`, deslocado `offset` ao longo da normal. */
+/** Surface point at (u, fractional q) on side `side`, offset `offset` along the normal. */
 export function surfacePoint(u: number, qf: number, side: 1 | -1, offset = 0): THREE.Vector3 {
   const p = rawPoint(u, qf, side);
   if (offset === 0) return p;
@@ -333,8 +333,8 @@ function rawPoint(u: number, qf: number, side: 1 | -1): THREE.Vector3 {
 }
 
 /**
- * Faixa (ribbon) colada à superfície: percorre u0→u1 e cobre qA(u)→qB(u).
- * Usada para faróis, lanternas e frisos.
+ * Ribbon glued to the surface: runs u0→u1 and covers qA(u)→qB(u).
+ * Used for headlights, tail lights and trim.
  */
 export function buildSurfaceRibbon(
   u0: number,

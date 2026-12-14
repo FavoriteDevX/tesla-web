@@ -1,5 +1,5 @@
-// Carro a partir de um GLB externo (opcional). Os nós são localizados pelos nomes de
-// config/vehicleModel.ts e recebem as mesmas animações do modelo procedural.
+// Car from an external GLB (optional). Nodes are looked up by the names in
+// config/vehicleModel.ts and receive the same animations as the procedural model.
 
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';

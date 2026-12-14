@@ -1,6 +1,6 @@
-// Controles virtuais para iPad: volante arrastável (multi-volta, ±360°), pedais analógicos
-// (quanto mais abaixo o toque, mais força), stalk (R/D/P/N), setas e pisca-alerta.
-// Cada controle captura o próprio ponteiro → multitouch real (volante + pedal ao mesmo tempo).
+// Virtual controls for iPad: draggable steering wheel (multi-turn, ±360°), analog pedals
+// (the lower the touch, the harder the press), turn signals, Autopilot and hazards.
+// Each control captures its own pointer → real multitouch (wheel + pedal at the same time).
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, TriangleAlert } from 'lucide-react';
@@ -23,7 +23,7 @@ function SteeringWheel() {
     pointer.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     lastAngle.current = angleOf(e);
-    // Começa do ângulo atual do volante (sem salto).
+    // Start from the current wheel angle (no jump).
     accumulated.current = useCarStore.getState().drive.steeringWheelDeg * -1;
     useInputStore.getState().set({ touchSteer: -accumulated.current / MAX_WHEEL_DEG });
   };
@@ -36,7 +36,7 @@ function SteeringWheel() {
     lastAngle.current = a;
     accumulated.current = Math.max(-MAX_WHEEL_DEG, Math.min(MAX_WHEEL_DEG, accumulated.current + (delta * 180) / Math.PI));
     setDisplay(accumulated.current);
-    // Tela: horário = direita (negativo na convenção do simulador).
+    // Screen: clockwise = right (negative in the simulator convention).
     useInputStore.getState().set({ touchSteer: -accumulated.current / MAX_WHEEL_DEG });
   };
   const up = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -54,7 +54,7 @@ function SteeringWheel() {
       onPointerUp={up}
       onPointerCancel={up}
       role="slider"
-      aria-label="Volante"
+      aria-label="Steering wheel"
       aria-valuemin={-MAX_WHEEL_DEG}
       aria-valuemax={MAX_WHEEL_DEG}
       aria-valuenow={Math.round(display)}
@@ -102,7 +102,7 @@ function Pedal({ kind }: { kind: 'throttle' | 'brake' }) {
       onPointerUp={up}
       onPointerCancel={up}
       role="slider"
-      aria-label={isBrake ? 'Freio' : 'Acelerador'}
+      aria-label={isBrake ? 'Brake' : 'Accelerator'}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 100)}
@@ -112,7 +112,7 @@ function Pedal({ kind }: { kind: 'throttle' | 'brake' }) {
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-1 w-3/5 rounded-full bg-white/25" />
         ))}
-        <span className="mt-1 text-[11px] font-semibold text-white/80">{isBrake ? 'FREIO' : 'ACEL.'}</span>
+        <span className="mt-1 text-[11px] font-semibold text-white/80">{isBrake ? 'BRAKE' : 'ACCEL'}</span>
       </div>
     </div>
   );
@@ -133,8 +133,8 @@ function SmallButton({ children, onClick, label, active }: { children: ReactNode
 }
 
 /**
- * Controles de direção virtuais (iPad): volante à esquerda, pedais à direita, setas,
- * Autopilot (equivale a puxar o stalk em D) e pisca-alerta. Marchas: seletor da borda.
+ * Virtual driving controls (iPad): wheel on the left, pedals on the right, turn signals,
+ * Autopilot (same as pulling the stalk in D) and hazards. Gears: edge selector.
  */
 export function VirtualDrivingControls() {
   const car = useCarStore.getState;
@@ -145,13 +145,13 @@ export function VirtualDrivingControls() {
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between px-3 pb-3">
       <div className="pointer-events-auto flex flex-col items-start gap-2">
         <div className="flex gap-2">
-          <SmallButton label="Seta esquerda" onClick={() => car().setTurnSignal('left')} active={signal === 'left'}>
+          <SmallButton label="Left turn signal" onClick={() => car().setTurnSignal('left')} active={signal === 'left'}>
             ◀
           </SmallButton>
-          <SmallButton label="Seta direita" onClick={() => car().setTurnSignal('right')} active={signal === 'right'}>
+          <SmallButton label="Right turn signal" onClick={() => car().setTurnSignal('right')} active={signal === 'right'}>
             ▶
           </SmallButton>
-          <SmallButton label="Pisca-alerta" onClick={() => car().toggleHazards()} active={hazards}>
+          <SmallButton label="Hazard lights" onClick={() => car().toggleHazards()} active={hazards}>
             <TriangleAlert size={17} className={hazards ? 'text-white' : 'text-ui-alert'} />
           </SmallButton>
         </div>
@@ -159,10 +159,10 @@ export function VirtualDrivingControls() {
       </div>
       <div className="pointer-events-auto flex flex-col items-end gap-2">
         <div className="flex gap-2">
-          <SmallButton label="Autopilot (puxar stalk)" onClick={() => car().stalkDown()} active={ap !== 'off'}>
+          <SmallButton label="Autopilot (pull stalk)" onClick={() => car().stalkDown()} active={ap !== 'off'}>
             <ChevronDown size={18} />
           </SmallButton>
-          <SmallButton label="Desengatar Autopilot" onClick={() => car().stalkUp()}>
+          <SmallButton label="Disengage Autopilot" onClick={() => car().stalkUp()}>
             <ChevronUp size={18} />
           </SmallButton>
         </div>

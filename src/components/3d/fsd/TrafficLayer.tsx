@@ -1,5 +1,5 @@
-// Pool fixo de slots de tráfego: cada slot segue traffic[i] via useFrame (sem re-render por
-// quadro) e só re-renderiza quando o tipo do veículo muda (reciclagem na janela).
+// Fixed pool of traffic slots: each slot follows traffic[i] via useFrame (no per-frame
+// re-render) and only re-renders when the vehicle type changes (window recycling).
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -42,7 +42,7 @@ function TrafficSlot({ index, theme }: { index: number; theme: SceneTheme }) {
     }
     g.visible = true;
     road.toWorld(v.s, v.d, tmp);
-    // Guinada durante a troca de faixa (derivada lateral aproximada).
+    // Yaw during a lane change (approximate lateral derivative).
     const lcYaw = v.lane !== v.targetLane ? (v.targetLane < v.lane ? 1 : -1) * 0.06 * Math.sin(Math.PI * v.laneChangeProgress) : 0;
     g.position.set(tmp.x, 0, tmp.z);
     g.rotation.set(0, tmp.heading + lcYaw, 0);

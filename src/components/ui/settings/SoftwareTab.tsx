@@ -1,4 +1,4 @@
-// Aba Software: versão, hardware, atualização simulada e notas da versão.
+// Software tab: version, hardware, simulated update and release notes.
 
 import { Download, RefreshCw } from 'lucide-react';
 import { SOFTWARE_INFO } from '@/config/software';
@@ -15,22 +15,22 @@ export function SoftwareTab() {
   return (
     <>
       <div className="rounded-2xl bg-ui-surface-2 p-5">
-        <div className="text-xs uppercase tracking-[0.12em] text-ui-muted">Versão</div>
+        <div className="text-xs uppercase tracking-[0.12em] text-ui-muted">Version</div>
         <div className="tabular mt-1 text-3xl font-semibold">{ui.softwareVersion}</div>
         <div className="mt-1 text-sm text-ui-muted">
-          Interface {SOFTWARE_INFO.uiGeneration} · canal {SOFTWARE_INFO.releaseChannel}
+          Interface {SOFTWARE_INFO.uiGeneration} · {SOFTWARE_INFO.releaseChannel} channel
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {(ui.updateStatus === 'idle' || ui.updateStatus === 'upToDate') && (
             <PillButton onClick={() => ui.set({ updateStatus: 'checking' })}>
-              <RefreshCw size={16} /> Verificar atualizações
+              <RefreshCw size={16} /> Check for updates
             </PillButton>
           )}
-          {ui.updateStatus === 'checking' && <span className="text-sm text-ui-muted">Verificando…</span>}
-          {ui.updateStatus === 'upToDate' && <span className="text-sm text-ui-green">O software está atualizado.</span>}
+          {ui.updateStatus === 'checking' && <span className="text-sm text-ui-muted">Checking…</span>}
+          {ui.updateStatus === 'upToDate' && <span className="text-sm text-ui-green">Software is up to date.</span>}
           {ui.updateStatus === 'available' && (
             <PillButton tone="primary" onClick={() => ui.set({ updateStatus: 'downloading', updateProgress: 0 })}>
-              <Download size={16} /> Baixar {AVAILABLE_UPDATE}
+              <Download size={16} /> Download {AVAILABLE_UPDATE}
             </PillButton>
           )}
           {ui.updateStatus === 'downloading' && (
@@ -44,49 +44,49 @@ export function SoftwareTab() {
           {ui.updateStatus === 'ready' && (
             <>
               <PillButton tone="primary" disabled={gear !== 'P'} onClick={() => ui.set({ updateStatus: 'installing', updateProgress: 0 })}>
-                Instalar agora
+                Install now
               </PillButton>
-              {gear !== 'P' && <span className="text-sm text-ui-muted">Engate P para instalar.</span>}
+              {gear !== 'P' && <span className="text-sm text-ui-muted">Shift into P to install.</span>}
             </>
           )}
         </div>
       </div>
-      <SectionTitle>Notas da versão {ui.softwareVersion}</SectionTitle>
+      <SectionTitle>Release notes {ui.softwareVersion}</SectionTitle>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         {notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>
-      <SectionTitle>Veículo</SectionTitle>
-      <SettingRow title="Modelo">{VEHICLE_SPEC.modelName}</SettingRow>
+      <SectionTitle>Vehicle</SectionTitle>
+      <SettingRow title="Model">{VEHICLE_SPEC.modelName}</SettingRow>
       <SettingRow title="VIN">
         <span className="tabular">{SOFTWARE_INFO.vin}</span>
       </SettingRow>
-      <SettingRow title="Odômetro">
+      <SettingRow title="Odometer">
         <span className="tabular">{odo.toFixed(1)} km</span>
       </SettingRow>
-      <SettingRow title="Computador de condução">{SOFTWARE_INFO.autopilotComputer}</SettingRow>
-      <SettingRow title="Central multimídia">{SOFTWARE_INFO.infotainment}</SettingRow>
-      <SettingRow title="Sensores">
-        {SOFTWARE_INFO.cameras} câmeras · {SOFTWARE_INFO.radar}
+      <SettingRow title="Autopilot computer">{SOFTWARE_INFO.autopilotComputer}</SettingRow>
+      <SettingRow title="Infotainment">{SOFTWARE_INFO.infotainment}</SettingRow>
+      <SettingRow title="Sensors">
+        {SOFTWARE_INFO.cameras} cameras · radar: {SOFTWARE_INFO.radar}
       </SettingRow>
-      <SettingRow title="Dados de navegação">{SOFTWARE_INFO.navigationDataVersion}</SettingRow>
+      <SettingRow title="Navigation data">{SOFTWARE_INFO.navigationDataVersion}</SettingRow>
     </>
   );
 }
 
-/** Tela cheia durante a instalação (o carro fica indisponível). */
+/** Full screen during installation (the car is unavailable). */
 export function InstallOverlay() {
   const status = useUiStore((s) => s.updateStatus);
   const progress = useUiStore((s) => s.updateProgress);
   if (status !== 'installing') return null;
   return (
     <div className="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-5 bg-black text-white">
-      <div className="text-xl font-semibold">Instalando atualização {AVAILABLE_UPDATE}</div>
+      <div className="text-xl font-semibold">Installing update {AVAILABLE_UPDATE}</div>
       <div className="h-2 w-80 rounded-full bg-white/15">
         <div className="h-2 rounded-full bg-white" style={{ width: `${progress * 100}%` }} />
       </div>
-      <div className="tabular text-sm text-white/60">{Math.round(progress * 100)}% · não opere o veículo</div>
+      <div className="tabular text-sm text-white/60">{Math.round(progress * 100)}% · do not operate the vehicle</div>
     </div>
   );
 }

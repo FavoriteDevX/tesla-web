@@ -1,8 +1,9 @@
-// Ambiente: relógio simulado, elevação solar (declinação + ângulo horário),
-// presets de clima com transições suaves, temperatura externa com ciclo diário.
+// Environment: simulated clock, solar elevation (declination + hour angle),
+// weather presets with smooth transitions, outside temperature with a daily cycle.
 
 import type { EnvironmentState, WeatherPreset } from '@/types/vehicle';
 import { DEG, clamp, lowPass, smoothstep } from './math';
+import { SIM_ORIGIN } from './geo';
 
 export const WEATHER_TARGETS: Record<WeatherPreset, { rain: number; cloud: number; tempDelta: number }> = {
   clear: { rain: 0, cloud: 0.08, tempDelta: 1.5 },
@@ -19,9 +20,10 @@ export function solarElevationDeg(latitudeDeg: number, dayOfYear: number, timeOf
   return Math.asin(clamp(sinEl, -1, 1)) / DEG;
 }
 
-export function baseOutsideTempC(timeOfDayH: number, dayOfYear: number): number {
-  // Hemisfério sul: verão perto do dia 15.
-  const seasonal = 3.5 * Math.cos(((dayOfYear - 15) / 365) * 2 * Math.PI);
+export function baseOutsideTempC(timeOfDayH: number, dayOfYear: number, latitudeDeg = SIM_ORIGIN.lat): number {
+  // Summer peaks around day 196 in the northern hemisphere and day 15 in the southern one.
+  const summerDay = latitudeDeg >= 0 ? 196 : 15;
+  const seasonal = 3.5 * Math.cos(((dayOfYear - summerDay) / 365) * 2 * Math.PI);
   const daily = 5.5 * Math.sin(((timeOfDayH - 9) / 24) * 2 * Math.PI);
   return 21 + seasonal + daily;
 }
@@ -37,10 +39,10 @@ export function stepEnvironment(prev: EnvironmentState, dt: number): Environment
   const rainIntensity = lowPass(prev.rainIntensity, target.rain, 18, dt);
   const cloudCover = lowPass(prev.cloudCover, target.cloud, 25, dt);
   const sunElevationDeg = solarElevationDeg(prev.latitudeDeg, dayOfYear, timeOfDayH);
-  const tempTarget = baseOutsideTempC(timeOfDayH, dayOfYear) + target.tempDelta + prev.outsideTempOffsetC;
+  const tempTarget = baseOutsideTempC(timeOfDayH, dayOfYear, prev.latitudeDeg) + target.tempDelta + prev.outsideTempOffsetC;
   const outsideTempC = lowPass(prev.outsideTempC, tempTarget, 90, dt);
   const ambientLight = smoothstep(-6, 12, sunElevationDeg) * (1 - 0.55 * cloudCover);
-  // Histerese para não piscar faróis no crepúsculo.
+  // Hysteresis so the headlights do not flicker at dusk.
   const isDark = prev.isDark ? ambientLight < 0.2 : ambientLight < 0.14;
   return { ...prev, timeOfDayH, dayOfYear, rainIntensity, cloudCover, sunElevationDeg, outsideTempC, ambientLight, isDark };
 }
@@ -54,7 +56,7 @@ export function dayOfYearFrom(date: Date): number {
 export function createEnvironment(now: Date): EnvironmentState {
   const dayOfYear = dayOfYearFrom(now);
   const timeOfDayH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-  const latitudeDeg = -23.5;
+  const latitudeDeg = SIM_ORIGIN.lat;
   const sunElevationDeg = solarElevationDeg(latitudeDeg, dayOfYear, timeOfDayH);
   const ambientLight = smoothstep(-6, 12, sunElevationDeg) * (1 - 0.55 * 0.08);
   return {

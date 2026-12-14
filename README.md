@@ -1,54 +1,54 @@
-# EV Cockpit OS — simulador estilo V12
+# EV Cockpit OS — V12-style simulator
 
-PWA (iPad + laptop) que simula a interface e a engenharia de um sedã elétrico no estilo da
-interface V12: física veicular, energia, carregamento, sistemas da carroceria, Autopilot
-simulado, visualização 3D procedural, mapa com navegação, apps e Configurações completas.
-Funciona offline (exceto os tiles do mapa, que ficam em cache após o primeiro uso).
+A PWA (iPad + laptop) that simulates the interface and engineering of an electric sedan in the
+style of the V12 interface: vehicle physics, energy, charging, body systems, a simulated
+Autopilot, procedural 3D visualization, a map with navigation, apps and full Settings.
+Works offline (except the map tiles, which are cached after first use).
 
-> Projeto independente, sem afiliação com nenhuma montadora. Nenhum logotipo, fonte, som ou
-> modelo 3D proprietário é usado: o carro, os ícones, a música e a cena são gerados no código.
+> Independent project, not affiliated with any automaker. No proprietary logo, font, sound or
+> 3D model is used: the car, icons, music and scene are all generated in code.
 
-## Capturas (iPad 12,9", paisagem)
+## Screenshots (12.9" iPad, landscape)
 
 | | |
 | --- | --- |
-| ![Estacionado](docs/screenshots/01-estacionado.png) | ![Autosteer e navegação](docs/screenshots/02-autosteer-navegacao.png) |
-| Estacionado: botões 3D, marchas na borda, mapa | Autosteer + navegação para carregador (pré-condicionamento) |
-| ![Energia](docs/screenshots/03-energia.png) | ![Controles](docs/screenshots/04-configuracoes-controles.png) |
-| App Energia: consumo, autonomia, potência por sistema | Configurações → Controles |
-| ![Autopilot](docs/screenshots/05-configuracoes-autopilot.png) | ![Carregamento](docs/screenshots/06-carregamento-supercharger.png) |
-| Configurações → Autopilot | Carregamento DC com curva por SoC |
-| ![Clima](docs/screenshots/07-climatizacao.png) | ![Mídia](docs/screenshots/08-midia.png) |
-| Climatização completa | Mídia com música generativa (WebAudio) |
-| ![Câmeras](docs/screenshots/09-cameras.png) | ![Carregadores](docs/screenshots/10-carregadores.png) |
-| Câmeras renderizadas da cena 3D | Carregadores na rota com SoC na chegada |
-| ![Arcade](docs/screenshots/11-arcade.png) | ![Tema claro](docs/screenshots/12-tema-claro-volante-virtual.png) |
-| Arcade (jogo original, só em P) | Tema claro + volante e pedais virtuais |
+| ![Parked](docs/screenshots/01-parked.png) | ![Autosteer and navigation](docs/screenshots/02-autosteer-navigation.png) |
+| Parked: 3D buttons, edge gear selector, map | Autosteer + navigation to a charger (preconditioning) |
+| ![Energy](docs/screenshots/03-energy.png) | ![Controls](docs/screenshots/04-settings-controls.png) |
+| Energy app: consumption, range, power per system | Settings → Controls |
+| ![Autopilot](docs/screenshots/05-settings-autopilot.png) | ![Charging](docs/screenshots/06-charging-dc-fast.png) |
+| Settings → Autopilot | DC fast charging with an SoC-dependent curve |
+| ![Climate](docs/screenshots/07-climate.png) | ![Media](docs/screenshots/08-media.png) |
+| Full climate control | Media with generative music (WebAudio) |
+| ![Cameras](docs/screenshots/09-cameras.png) | ![Chargers](docs/screenshots/10-chargers.png) |
+| Cameras rendered from the 3D scene | Chargers on the route with arrival SoC |
+| ![Arcade](docs/screenshots/11-arcade.png) | ![Light theme](docs/screenshots/12-light-theme-virtual-wheel.png) |
+| Arcade (original game, P only) | Light theme + virtual wheel and pedals |
 | ![Software](docs/screenshots/13-software.png) | |
-| Software: versão, hardware e atualização simulada | |
+| Software: version, hardware and simulated update | |
 
-## Rodar
+## Run
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # testes do motor de física e da navegação (Vitest)
-npm run build    # build de produção + service worker
+npm test         # physics engine and navigation tests (Vitest)
+npm run build    # production build + service worker
 ```
 
-Demonstrações por URL: `?demo=parked|doors|charging|drive|autosteer|lanechange|night|rain|trip`,
+URL demos: `?demo=parked|doors|charging|drive|autosteer|lanechange|night|rain|trip`,
 `?app=camera|media|browser|arcade|energy|chargers|climate|settings`,
 `?tab=controls|pedals|charging|autopilot|display|safety|trips|software|service`,
 `?nav=charger|city`, `?theme=dark|light`, `?controls=0|1`, `?cam=threeQuarter|side|front|rear|top|rearLeft`.
 
-## Controles
+## Controls
 
-- **iPad**: arraste o seletor da borda esquerda (cima = D, baixo = R, segurar = N, botão P);
-  volante virtual, pedais analógicos e setas (gaveta de apps → Volante virtual); arraste as
-  temperaturas e o volume no dock; gire/aproxime o carro em P com um ou dois dedos.
-- **Teclado**: `W/S/A/D` ou setas dirigem · `Espaço` freio · `E` stalk para baixo
-  (D · 1× TACC · 2× Autosteer) · `Q` stalk para cima (R / desengata) · `P` park · `N` neutro ·
-  `Z/X` setas · `H` alerta · `L` faróis · `K` limpador · `+/-` velocidade · `[ ]` distância ·
-  `F/T/C` frunk/porta-malas/porta de carga · `U` trava.
+- **iPad**: drag the selector on the left edge (up = D, down = R, hold = N, P button);
+  virtual wheel, analog pedals and turn signals (app drawer → Virtual wheel); drag the
+  temperatures and volume in the dock; orbit/zoom the car in P with one or two fingers.
+- **Keyboard**: `W/S/A/D` or arrows drive · `Space` brake · `E` stalk down
+  (D · 1× TACC · 2× Autosteer) · `Q` stalk up (R / disengage) · `P` park · `N` neutral ·
+  `Z/X` turn signals · `H` hazards · `L` headlights · `K` wipers · `+/-` set speed ·
+  `[ ]` following distance · `F/T/C` frunk/trunk/charge port · `U` lock.
 
-Arquitetura, convenções físicas e regras de design: [`CLAUDE.md`](CLAUDE.md).
+Architecture, physical conventions and design rules: [`CLAUDE.md`](CLAUDE.md).

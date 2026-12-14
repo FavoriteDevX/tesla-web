@@ -1,5 +1,5 @@
-// Chuva: gotas instanciadas (planos finos voltados para a câmera de perseguição) caindo num
-// volume que acompanha o ego. Quantidade e opacidade seguem a intensidade do ambiente.
+// Rain: instanced drops (thin planes facing the chase camera) falling in a volume
+// that follows the ego. Amount and opacity follow the environment intensity.
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -37,7 +37,7 @@ export function Rain() {
   const scale = useMemo(() => new THREE.Vector3(1, 1, 1), []);
 
   useFrame((_, rawDt) => {
-    // O primeiro quadro pode trazer um dt de segundos: limita para não "teleportar" as gotas.
+    // The first frame may carry a dt of seconds: clamp so the drops do not "teleport".
     const dt = Math.min(rawDt, 0.1);
     const s = useCarStore.getState();
     const intensity = s.environment.rainIntensity;
@@ -49,10 +49,10 @@ export function Rain() {
     const fall = 15 * dt;
     const v = s.drive.speedMps;
     const drift = v * dt * 0.7;
-    // Inclinação das gotas com o vento relativo.
+    // Drops tilt with the relative wind.
     tilt.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.min(0.5, Math.abs(v) / 70));
     for (let i = 0; i < active; i++) {
-      // Wrap por módulo: sempre volta ao volume, mesmo com passos grandes.
+      // Modulo wrap: always returns into the volume, even with large steps.
       const y = (((seeds[i * 3 + 1] - fall) % HEIGHT) + HEIGHT) % HEIGHT;
       const z = ((((seeds[i * 3 + 2] + drift + AREA_Z / 2 + 10) % AREA_Z) + AREA_Z) % AREA_Z) - AREA_Z / 2 - 10;
       seeds[i * 3 + 1] = y;

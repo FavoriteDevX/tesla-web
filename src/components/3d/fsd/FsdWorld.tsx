@@ -1,5 +1,5 @@
-// Mundo da visualização de direção (D/R/N): rodovia, tráfego, cones, placas, caminho do
-// Autosteer e chuva. Coordenadas de mundo — o pai aplica a transformação ego-cêntrica.
+// Driving visualization world (D/R/N): highway, traffic, cones, signs, Autosteer path
+// and rain. World coordinates — the parent applies the ego-centric transform.
 
 import { useCarStore } from '@/store/carStore';
 import type { SceneTheme } from '@/theme/sceneTheme';

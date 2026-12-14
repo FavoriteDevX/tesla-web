@@ -1,5 +1,5 @@
-// Iluminação externa do carro: lentes e DRL coladas à superfície, lanternas com freio,
-// setas âmbar, luz de ré, halos aditivos e feixe volumétrico + SpotLight dos faróis.
+// Exterior car lighting: lenses and DRLs glued to the surface, tail lights with brake,
+// amber turn signals, reverse light, additive halos and volumetric beam + headlight SpotLights.
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -105,7 +105,7 @@ export function CarLights() {
     mats.reverse.emissiveIntensity = l.reverseLightsOn ? 4 : 0;
     const beam = l.lowBeamOn ? (l.highBeamOn ? 0.5 : 0.3) : 0;
     mats.beam.uniforms.uIntensity.value = beam;
-    // Feixe volumétrico só na cena de direção (no showroom parece um borrão).
+    // Volumetric beam only in the driving scene (in the showroom it looks like a smudge).
     for (const b of beams.current) if (b) b.visible = beam > 0 && st.drive.gear !== 'P';
     for (const s of spots.current) {
       if (!s) continue;
@@ -151,7 +151,7 @@ export function CarLights() {
           <spotLight
             ref={(s) => {
               if (s) {
-                // Alvo como filho da luz: acompanha o carro e aponta 25 m à frente, no chão.
+                // Target as a child of the light: follows the car and points 25 m ahead, on the ground.
                 spots.current[i] = s;
                 s.add(s.target);
                 s.target.position.set(h.center.x * 0.2, -h.center.y, -25);

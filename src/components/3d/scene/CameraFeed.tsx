@@ -1,6 +1,6 @@
-// Câmeras do veículo (app Câmeras): a mesma cena 3D vista de câmeras presas à carroceria
-// (o mundo da rodovia é renderizado mesmo em P, como numa câmera real).
-// Frontal grande-angular, traseira (espelhada, com linhas-guia), repetidoras laterais.
+// Vehicle cameras (Cameras app): the same 3D scene seen from cameras fixed to the body
+// (the highway world is rendered even in P, like a real camera).
+// Wide-angle front, rear (mirrored, with guide lines), side repeaters.
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';

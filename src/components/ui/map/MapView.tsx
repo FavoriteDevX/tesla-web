@@ -1,5 +1,5 @@
-// Mapa interativo (MapLibre): segue o carro (norte para cima ou rumo para cima), desenha a
-// rodovia simulada, a rota e os POIs; cair para estilo offline se os tiles falharem.
+// Interactive map (MapLibre): follows the car (north-up or heading-up), draws the simulated
+// highway, the route and the POIs; falls back to an offline style if the tiles fail.
 
 import { useEffect, useRef } from 'react';
 import { GeoJSONSource, Map as MapLibreMap, Marker, setWorkerUrl, type MapGeoJSONFeature } from 'maplibre-gl';
@@ -13,7 +13,7 @@ import { poiCollection, roadLine } from './overlays';
 
 const UPDATE_MS = 250;
 
-// O Vite pré-empacota o MapLibre e quebra o caminho relativo do worker: aponta explicitamente.
+// Vite pre-bundles MapLibre and breaks the worker's relative path: point to it explicitly.
 setWorkerUrl(workerUrl);
 
 function carElement(): HTMLElement {
@@ -80,7 +80,7 @@ export function MapView({ theme }: { theme: 'dark' | 'light' }) {
       marker.setLngLat(pos);
       marker.setRotation(bearing);
 
-      // Rodovia + POIs: recalcula a cada 1 km percorrido.
+      // Highway + POIs: recompute every 1 km travelled.
       const egoS = s.world.egoS;
       if (lastRoadS.current === null || Math.abs(egoS - lastRoadS.current) > 1000) {
         lastRoadS.current = egoS;
@@ -102,7 +102,7 @@ export function MapView({ theme }: { theme: 'dark' | 'light' }) {
     const timer = window.setInterval(tick, UPDATE_MS);
     map.on('load', tick);
 
-    // Recentraliza imediatamente ao voltar a seguir / trocar o modo de rumo.
+    // Recenter immediately when following resumes / the heading mode changes.
     const unsub = useUiStore.subscribe((s, prev) => {
       if (s.showChargers !== prev.showChargers) lastRoadS.current = null;
       if ((s.mapFollow && !prev.mapFollow) || s.mapHeadingUp !== prev.mapHeadingUp) {
@@ -121,7 +121,7 @@ export function MapView({ theme }: { theme: 'dark' | 'light' }) {
       map.remove();
       mapRef.current = null;
     };
-    // O tema é aplicado pelo efeito abaixo (setStyle), sem recriar o mapa.
+    // The theme is applied by the effect below (setStyle), without recreating the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,7 +133,7 @@ export function MapView({ theme }: { theme: 'dark' | 'light' }) {
     map.setStyle(buildMapStyle(theme, offline.current));
   }, [theme]);
 
-  // Exposto para os botões de zoom.
+  // Exposed for the zoom buttons.
   useEffect(() => {
     const unsub = useUiStore.subscribe((s, prev) => {
       if (s.mapZoomRequest !== prev.mapZoomRequest && mapRef.current) mapRef.current.easeTo({ zoom: mapRef.current.getZoom() + s.mapZoomRequest.delta, duration: 300 });
@@ -141,10 +141,10 @@ export function MapView({ theme }: { theme: 'dark' | 'light' }) {
     return unsub;
   }, []);
 
-  // O CSS do MapLibre força `position: relative` no contêiner do mapa: envolve num absoluto.
+  // MapLibre CSS forces `position: relative` on the map container: wrap it in an absolute one.
   return (
     <div className="absolute inset-0">
-      <div ref={container} className="h-full w-full" aria-label="Mapa" />
+      <div ref={container} className="h-full w-full" aria-label="Map" />
     </div>
   );
 }

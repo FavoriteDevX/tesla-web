@@ -1,18 +1,18 @@
-// Fonte do modelo 3D do veículo. 'procedural' funciona sem nenhum arquivo externo.
-// Para usar um GLB: coloque o arquivo em public/models/ e troque `source` para 'gltf'.
-// Os nomes de nós esperados estão em public/models/README.md.
+// 3D vehicle model source. 'procedural' works without any external file.
+// To use a GLB: put the file in public/models/ and switch `source` to 'gltf'.
+// The expected node names are listed in public/models/README.md.
 
 export type VehicleModelSource = 'procedural' | 'gltf';
 
 export interface VehicleModelConfig {
   source: VehicleModelSource;
-  /** URL relativa ao public/ (ex.: '/models/sedan.glb'). */
+  /** URL relative to public/ (e.g. '/models/sedan.glb'). */
   gltfUrl: string;
-  /** Escala aplicada ao GLB para que fique em metros. */
+  /** Scale applied to the GLB so it ends up in meters. */
   gltfScale: number;
-  /** Rotação Y (rad) para alinhar o GLB ao eixo −Z do projeto. */
+  /** Y rotation (rad) to align the GLB with the project −Z axis. */
   gltfYawOffset: number;
-  /** Mapeamento de nós do GLB → peças animadas. */
+  /** GLB node mapping → animated parts. */
   nodeNames: {
     doorFrontLeft: string;
     doorFrontRight: string;

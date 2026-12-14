@@ -1,4 +1,4 @@
-// Paleta da cena 3D por tema (o tema da UI é aplicado via CSS em index.css).
+// 3D scene palette per theme (the UI theme is applied through CSS in index.css).
 
 import type { ThemePreference } from '@/types/vehicle';
 

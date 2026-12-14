@@ -1,5 +1,5 @@
-// Entradas brutas do motorista. Teclado e controles virtuais escrevem aqui; o loop de
-// simulação lê a cada passo. Não persistido e fora do carStore (escritas em alta frequência).
+// Raw driver inputs. Keyboard and virtual controls write here; the simulation loop
+// reads them every step. Not persisted and kept out of carStore (high-frequency writes).
 
 import { create } from 'zustand';
 
@@ -8,10 +8,10 @@ export interface InputSources {
   keyBrake: boolean;
   keyLeft: boolean;
   keyRight: boolean;
-  /** Pedais virtuais (touch) 0..1. */
+  /** Virtual pedals (touch) 0..1. */
   touchThrottle: number;
   touchBrake: number;
-  /** Volante virtual normalizado (−1..1, + = esquerda) ou null quando solto. */
+  /** Normalized virtual steering wheel (−1..1, + = left) or null when released. */
   touchSteer: number | null;
 }
 
@@ -36,7 +36,7 @@ export const useInputStore = create<InputStore>((set) => ({
   reset: () => set(initial),
 }));
 
-/** Freio aplicado agora (para regras de troca de marcha). */
+/** Brake currently applied (for gear-shift rules). */
 export function isBrakeApplied(): boolean {
   const s = useInputStore.getState();
   return s.keyBrake || s.touchBrake > 0.08;

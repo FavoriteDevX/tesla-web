@@ -1,5 +1,5 @@
-// Automação da navegação: pré-condiciona a bateria rumo a carregador rápido, avisa a
-// chegada, oferece conectar no carregador e alerta quando a carga não alcança o destino.
+// Navigation automation: preconditions the battery on the way to a fast charger, announces
+// arrival, offers to plug in at the charger and warns when the charge cannot reach the destination.
 
 import { useEffect } from 'react';
 import { useCarStore } from '@/store/carStore';
@@ -21,15 +21,15 @@ export function useNavigationAutomation(): void {
       const precondition = r.precondition && car.drive.gear === 'D';
       if (precondition !== car.battery.preconditioning) {
         car.setPreconditioning(precondition);
-        if (precondition) car.notify('NAV_precondition', 'info', 'Pré-condicionando a bateria', `Preparando para carga rápida em ${dest.name}.`, 5);
+        if (precondition) car.notify('NAV_precondition', 'info', 'Preconditioning battery', `Preparing for fast charging at ${dest.name}.`, 5);
       }
       if (!r.arrived && r.arrivalSocPercent < 5 && lowWarnedFor !== dest.id) {
         lowWarnedFor = dest.id;
-        car.notify('NAV_low_arrival', 'warning', 'Carga insuficiente para o destino', `Chegada prevista com ${Math.round(r.arrivalSocPercent)}%. Adicione uma parada para carregar.`, 8);
+        car.notify('NAV_low_arrival', 'warning', 'Not enough charge for the destination', `Predicted arrival with ${Math.round(r.arrivalSocPercent)}%. Add a charging stop.`, 8);
       }
       if (r.arrived && arrivedFor !== dest.id && Math.abs(car.drive.speedMps) < 25) {
         arrivedFor = dest.id;
-        car.notify('NAV_arrived', 'info', 'Você chegou', dest.kind === 'charger' ? `${dest.name}: estacione e conecte o cabo.` : dest.name, 8);
+        car.notify('NAV_arrived', 'info', 'You have arrived', dest.kind === 'charger' ? `${dest.name}: park and plug in.` : dest.name, 8);
       }
       if (r.passed) useUiStore.getState().setDestination(null);
     }, 1000);

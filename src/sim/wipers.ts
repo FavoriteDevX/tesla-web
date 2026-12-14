@@ -1,16 +1,16 @@
-// Limpadores: sensor de chuva (modo automático), níveis 1–2 intermitentes e 3–4 contínuos,
-// lavador com passadas extras. A posição do braço alimenta a animação 3D.
+// Wipers: rain sensor (auto mode), levels 1–2 intermittent and 3–4 continuous,
+// washer with extra sweeps. The arm position drives the 3D animation.
 
 import type { Gear, WiperState } from '@/types/vehicle';
 import { clamp } from './math';
 
-/** Duração de meia passada (s) por nível. */
+/** Half-sweep duration (s) per level. */
 const SWEEP_S = [0, 0.6, 0.6, 0.55, 0.38];
-/** Pausa entre ciclos (s) por nível. */
+/** Pause between cycles (s) per level. */
 const PAUSE_S = [0, 5.5, 2.2, 0, 0];
 
 export function autoWiperLevel(rainIntensity: number, speedMps: number): number {
-  // Mais vento relativo → mais água no para-brisa.
+  // More relative wind → more water on the windshield.
   const effective = rainIntensity * (1 + Math.abs(speedMps) / 40);
   if (effective < 0.05) return 0;
   if (effective < 0.22) return 1;

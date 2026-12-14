@@ -1,4 +1,4 @@
-// Materiais compartilhados do veículo (instâncias únicas, reaproveitadas entre componentes).
+// Shared vehicle materials (single instances reused across components).
 
 import * as THREE from 'three';
 import { PAINT_COLORS } from '@/config/vehicleSpec';
@@ -53,7 +53,7 @@ export const MATERIALS = {
   chargeCable: new THREE.MeshStandardMaterial({ color: '#1b1c1f', roughness: 0.55 }),
 };
 
-/** Material emissivo de luz (instância própria por uso, pois a intensidade varia). */
+/** Emissive light material (one instance per use, since the intensity varies). */
 export function lightMaterial(color: string, intensity = 0): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: '#1a1a1a',
@@ -67,7 +67,7 @@ export function lightMaterial(color: string, intensity = 0): THREE.MeshStandardM
 
 let glowTexture: THREE.Texture | null = null;
 
-/** Textura radial para "halos" aditivos de luzes (gerada em canvas, sem assets). */
+/** Radial texture for additive light "halos" (generated on a canvas, no assets). */
 export function getGlowTexture(): THREE.Texture {
   if (glowTexture) return glowTexture;
   const size = 128;
@@ -89,7 +89,7 @@ export function getGlowTexture(): THREE.Texture {
 
 let blobTexture: THREE.Texture | null = null;
 
-/** Sombra "blob" barata para a cena de direção. */
+/** Cheap "blob" shadow for the driving scene. */
 export function getBlobShadowTexture(): THREE.Texture {
   if (blobTexture) return blobTexture;
   const w = 128;

@@ -1,4 +1,4 @@
-// Formatação na borda (SI → unidades de exibição).
+// Edge formatting (SI → display units).
 
 export type Units = 'metric' | 'imperial';
 

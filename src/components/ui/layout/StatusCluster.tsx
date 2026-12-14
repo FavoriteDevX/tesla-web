@@ -1,4 +1,4 @@
-// Topo do painel esquerdo: PRND, bateria, velocidade, Autopilot, limite da via e telltales.
+// Top of the left panel: PRND, battery, speed, Autopilot, speed limit and telltales.
 
 import { BatteryCharging } from 'lucide-react';
 import { useCarStore } from '@/store/carStore';
@@ -91,7 +91,7 @@ export function StatusCluster() {
         )}
         <div
           className={`flex h-11 w-11 items-center justify-center rounded-full border-[3.5px] bg-white text-black ${exceeded ? 'border-ui-alert' : construction ? 'border-[#f08a00]' : 'border-[#c8161d]'}`}
-          title="Limite de velocidade"
+          title="Speed limit"
         >
           <span className="tabular text-[15px] font-bold leading-none">{limit}</span>
         </div>

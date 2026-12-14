@@ -1,6 +1,6 @@
-// Autopilot simulado: percepção (líder, ponto cego, obstáculos), TACC (IDM),
-// Autosteer (pure pursuit + feedforward de curvatura), troca de faixa automática,
-// nag de mãos no volante, FCW/AEB, assistência de faixa, aviso de limite de velocidade.
+// Simulated Autopilot: perception (lead, blind spot, obstacles), TACC (IDM),
+// Autosteer (pure pursuit + curvature feedforward), automatic lane change,
+// hands-on-wheel nag, FCW/AEB, lane assist, speed limit warning.
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import type {
@@ -42,7 +42,7 @@ export interface Perception {
   vehicleAheadWithin200m: boolean;
 }
 
-/** Detecta objetos no corredor do ego (tráfego + cones). */
+/** Detects objects in the ego corridor (traffic + cones). */
 export function perceive(world: WorldState, egoSpeedMps: number, corridorD: number): Perception {
   const halfL = SPEC.lengthM / 2;
   const halfW = SPEC.widthM / 2;
@@ -68,8 +68,8 @@ export function perceive(world: WorldState, egoSpeedMps: number, corridorD: numb
       const gap = -ds - halfL - v.lengthM / 2;
       if (inBody && (rear === null || gap < rear)) rear = gap;
     }
-    // Ponto cego: faixa adjacente, do para-choque traseiro −8 m até +2 m à frente,
-    // ou aproximação rápida por trás.
+    // Blind spot: adjacent lane, from −8 m behind the rear bumper to +2 m ahead,
+    // or a fast approach from behind.
     const vLane = laneFromD(v.d);
     const lateralOk = Math.abs(v.d - laneCenterD(vLane)) < 2.2;
     const inZone = ds > -halfL - 8 && ds < halfL + 2;
@@ -123,25 +123,25 @@ export interface EngageContext {
 }
 
 export function taccBlocker(ctx: EngageContext): string | null {
-  if (ctx.gear !== 'D') return 'Engate a marcha D para usar o controle de cruzeiro.';
-  if (ctx.doorsOpen) return 'Feche todas as portas para usar o controle de cruzeiro.';
-  if (!ctx.seatbelt) return 'Afivele o cinto de segurança.';
-  if (ctx.collision) return 'Sistema indisponível após colisão.';
-  if (ctx.brakeApplied) return 'Solte o pedal do freio.';
-  if (mpsToKph(ctx.speedMps) > TACC_MAX_KPH) return `Velocidade acima de ${TACC_MAX_KPH} km/h.`;
+  if (ctx.gear !== 'D') return 'Shift into D to use cruise control.';
+  if (ctx.doorsOpen) return 'Close all doors to use cruise control.';
+  if (!ctx.seatbelt) return 'Fasten your seat belt.';
+  if (ctx.collision) return 'System unavailable after a collision.';
+  if (ctx.brakeApplied) return 'Release the brake pedal.';
+  if (mpsToKph(ctx.speedMps) > TACC_MAX_KPH) return `Speed above ${TACC_MAX_KPH} km/h.`;
   return null;
 }
 
 export function autosteerBlocker(ctx: EngageContext, ap: AutopilotState): string | null {
   const t = taccBlocker(ctx);
   if (t) return t;
-  if (!ctx.settings.autosteerEnabled) return 'Ative o Autosteer em Configurações → Autopilot.';
-  if (ap.autosteerLockedOut) return 'Autosteer indisponível no restante desta viagem.';
+  if (!ctx.settings.autosteerEnabled) return 'Enable Autosteer in Settings → Autopilot.';
+  if (ap.autosteerLockedOut) return 'Autosteer unavailable for the rest of this drive.';
   if (mpsToKph(ctx.speedMps) > AUTOSTEER_MAX_KPH) return `Autosteer limitado a ${AUTOSTEER_MAX_KPH} km/h.`;
-  if (ctx.world.offRoad) return 'Faixas não detectadas.';
-  if (Math.abs(ctx.world.egoHeadingRel) > 0.3) return 'Alinhe o veículo à faixa.';
+  if (ctx.world.offRoad) return 'Lane lines not detected.';
+  if (Math.abs(ctx.world.egoHeadingRel) > 0.3) return 'Align the vehicle with the lane.';
   const lane = laneFromD(ctx.world.egoD);
-  if (Math.abs(ctx.world.egoD - laneCenterD(lane)) > 1.5) return 'Posicione o veículo dentro da faixa.';
+  if (Math.abs(ctx.world.egoD - laneCenterD(lane)) > 1.5) return 'Position the vehicle within the lane.';
   return null;
 }
 
@@ -159,7 +159,7 @@ export interface StalkResult {
   notice: NoticeRequest | null;
 }
 
-/** Puxada do stalk para baixo estando em D: 1× TACC, 2× rápido Autosteer. */
+/** Stalk pulled down while in D: 1× TACC, 2× quickly Autosteer. */
 export function stalkDownInDrive(ap: AutopilotState, ctx: EngageContext, simTimeS: number): StalkResult {
   const presses = [...ap.stalkPressTimesS.filter((t) => simTimeS - t < DOUBLE_PULL_WINDOW_S), simTimeS];
   const wantsAutosteer = presses.length >= 2 || ap.mode === 'tacc';
@@ -170,7 +170,7 @@ export function stalkDownInDrive(ap: AutopilotState, ctx: EngageContext, simTime
   if (wantsAutosteer && ap.mode !== 'autosteer') {
     const blocker = autosteerBlocker(ctx, ap);
     if (blocker) {
-      return { autopilot: base, notice: { code: 'AP_autosteer_unavailable', severity: 'warning', title: 'Autosteer indisponível', message: blocker } };
+      return { autopilot: base, notice: { code: 'AP_autosteer_unavailable', severity: 'warning', title: 'Autosteer unavailable', message: blocker } };
     }
     const lane = laneFromD(ctx.world.egoD);
     return {
@@ -185,14 +185,14 @@ export function stalkDownInDrive(ap: AutopilotState, ctx: EngageContext, simTime
         steerOverrideTimerS: 0,
         laneChange: null,
       },
-      notice: { code: 'AP_autosteer_on', severity: 'info', title: 'Autosteer ativado', message: 'Mantenha as mãos no volante e esteja pronto para assumir.', durationS: 3 },
+      notice: { code: 'AP_autosteer_on', severity: 'info', title: 'Autosteer engaged', message: 'Keep your hands on the wheel and be prepared to take over.', durationS: 3 },
     };
   }
 
   if (ap.mode === 'off') {
     const blocker = taccBlocker(ctx);
     if (blocker) {
-      return { autopilot: base, notice: { code: 'AP_tacc_unavailable', severity: 'warning', title: 'Controle de cruzeiro indisponível', message: blocker } };
+      return { autopilot: base, notice: { code: 'AP_tacc_unavailable', severity: 'warning', title: 'Cruise control unavailable', message: blocker } };
     }
     return {
       autopilot: { ...base, mode: 'tacc', setSpeedKph: initialSetSpeed(ctx), stoppedHoldS: 0, resumeRequired: false },
@@ -252,15 +252,15 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
   const w = inp.world;
   let cancelTurnSignal = false;
 
-  // ---------- Desengates por condição ----------
+  // ---------- Condition-based disengagements ----------
   const brakeApplied = inp.input.brake > 0.05;
   if (ap.mode !== 'off') {
     let reason: string | null = null;
-    if (inp.gear !== 'D') reason = 'Marcha alterada.';
-    else if (brakeApplied) reason = 'Freio acionado.';
-    else if (inp.doorsOpen) reason = 'Porta aberta.';
-    else if (!inp.seatbelt) reason = 'Cinto de segurança desafivelado.';
-    else if (w.collision) reason = 'Colisão detectada.';
+    if (inp.gear !== 'D') reason = 'Gear changed.';
+    else if (brakeApplied) reason = 'Brake applied.';
+    else if (inp.doorsOpen) reason = 'Door open.';
+    else if (!inp.seatbelt) reason = 'Seat belt unfastened.';
+    else if (w.collision) reason = 'Collision detected.';
     if (reason) {
       const r = disengageAutopilot(ap, reason);
       ap = r.autopilot;
@@ -268,7 +268,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     }
   }
 
-  // ---------- Autosteer: mãos no volante, override, limites ----------
+  // ---------- Autosteer: hands on wheel, override, limits ----------
   const touching = inp.input.steeringAbsolute !== null || inp.input.steeringRate !== 0;
   if (ap.mode === 'autosteer') {
     if (touching) {
@@ -282,19 +282,19 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     }
     if (ap.steerOverrideTimerS > 0.35) {
       ap = { ...ap, mode: 'tacc', laneChange: null, nagLevel: 0, steerOverrideTimerS: 0 };
-      notices.push({ code: 'AP_autosteer_override', severity: 'warning', title: 'Autosteer desengatado', message: 'Volante assumido pelo motorista. Controle de cruzeiro permanece ativo.', durationS: 4 });
+      notices.push({ code: 'AP_autosteer_override', severity: 'warning', title: 'Autosteer disengaged', message: 'Driver took over steering. Cruise control remains active.', durationS: 4 });
     } else if (kph > AUTOSTEER_MAX_KPH + 2) {
       ap = { ...ap, mode: 'tacc', laneChange: null, autosteerLockedOut: true, strikes: ap.strikes + 1 };
-      notices.push({ code: 'AP_overspeed_strike', severity: 'critical', title: 'Autosteer indisponível', message: `Velocidade acima de ${AUTOSTEER_MAX_KPH} km/h. Indisponível no restante da viagem.`, durationS: 8 });
+      notices.push({ code: 'AP_overspeed_strike', severity: 'critical', title: 'Autosteer unavailable', message: `Speed above ${AUTOSTEER_MAX_KPH} km/h. Unavailable for the rest of the drive.`, durationS: 8 });
     } else if (ap.handsOnTimerS > NAG_STRIKE_S) {
       ap = { ...ap, mode: 'tacc', laneChange: null, nagLevel: 0, handsOnTimerS: 0, autosteerLockedOut: true, strikes: ap.strikes + 1 };
-      notices.push({ code: 'AP_nag_strike', severity: 'critical', title: 'Autosteer indisponível', message: 'Mãos não detectadas no volante. Indisponível no restante da viagem.', durationS: 8 });
+      notices.push({ code: 'AP_nag_strike', severity: 'critical', title: 'Autosteer unavailable', message: 'Hands not detected on the wheel. Unavailable for the rest of the drive.', durationS: 8 });
     } else {
       ap.nagLevel = ap.handsOnTimerS > NAG_ESCALATE_S ? 2 : ap.handsOnTimerS > NAG_WARN_S ? 1 : 0;
     }
   }
 
-  // ---------- Troca de faixa automática ----------
+  // ---------- Automatic lane change ----------
   const corridorBase = ap.mode === 'autosteer' ? ap.plannedTargetD : w.egoD + Math.sin(w.egoHeadingRel) * 12;
   const perception = perceive(w, v, corridorBase);
 
@@ -304,10 +304,10 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
       const delta = inp.turnSignal === 'left' ? -1 : 1;
       const targetLane = ap.targetLane + delta;
       if (targetLane < 0 || targetLane >= LANE_COUNT) {
-        notices.push({ code: 'AP_no_lane', severity: 'info', title: 'Troca de faixa indisponível', message: 'Não há faixa nesse sentido.', durationS: 3 });
+        notices.push({ code: 'AP_no_lane', severity: 'info', title: 'Lane change unavailable', message: 'There is no lane in that direction.', durationS: 3 });
         cancelTurnSignal = true;
       } else if (kph < 40) {
-        notices.push({ code: 'AP_lc_speed', severity: 'info', title: 'Troca de faixa indisponível', message: 'Troca automática acima de 40 km/h.', durationS: 3 });
+        notices.push({ code: 'AP_lc_speed', severity: 'info', title: 'Lane change unavailable', message: 'Automatic lane change works above 40 km/h.', durationS: 3 });
         cancelTurnSignal = true;
       } else {
         ap.laneChange = { direction: inp.turnSignal, fromLane: ap.targetLane, targetLane, progress: 0, waitingS: 0, started: false };
@@ -328,7 +328,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
           if (c.waitingS > 6) {
             ap.laneChange = null;
             cancelTurnSignal = true;
-            notices.push({ code: 'AP_lc_cancel', severity: 'warning', title: 'Troca de faixa cancelada', message: 'Faixa adjacente ocupada.', durationS: 4 });
+            notices.push({ code: 'AP_lc_cancel', severity: 'warning', title: 'Lane change canceled', message: 'Adjacent lane occupied.', durationS: 4 });
           }
         }
       }
@@ -350,7 +350,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     ap.plannedTargetD = laneCenterD(ap.targetLane);
   }
 
-  // ---------- Controle lateral (Autosteer) ----------
+  // ---------- Lateral control (Autosteer) ----------
   let steerCommandDeg: number | null = null;
   if (ap.mode === 'autosteer') {
     const absV = Math.max(Math.abs(v), 1);
@@ -366,7 +366,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     ap.commandedSteerDeg = inp.steeringWheelDeg;
   }
 
-  // ---------- Controle longitudinal (TACC, stop & go) ----------
+  // ---------- Longitudinal control (TACC, stop & go) ----------
   let accelCommand: number | null = null;
   let forceHold = false;
   if (ap.mode !== 'off') {
@@ -387,7 +387,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
       a = Math.min(a, 0);
     } else if (Math.abs(v) < 0.3 && a >= 0.2 && ap.stoppedHoldS > 3 && !ap.resumeRequired) {
       ap.resumeRequired = true;
-      notices.push({ code: 'AP_resume', severity: 'info', title: 'Toque no acelerador para retomar', message: 'O veículo à frente avançou.', durationS: 5 });
+      notices.push({ code: 'AP_resume', severity: 'info', title: 'Tap the accelerator to resume', message: 'The vehicle ahead has moved.', durationS: 5 });
     }
     if (ap.resumeRequired) {
       if (inp.input.throttle > 0.2) {
@@ -411,14 +411,14 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
   if (inp.settings.aebEnabled && inp.gear === 'D' && v > kphToMps(5)) {
     if (!aeb && ttc !== null && ttc < 1.25 && (perception.leadGapM ?? 999) < 35 && inp.input.brake < 0.7) {
       aeb = true;
-      notices.push({ code: 'AEB_active', severity: 'critical', title: 'Frenagem automática de emergência', message: 'Obstáculo à frente. Frenagem aplicada.', durationS: 6 });
+      notices.push({ code: 'AEB_active', severity: 'critical', title: 'Automatic emergency braking', message: 'Obstacle ahead. Braking applied.', durationS: 6 });
     }
   }
   if (aeb && (ttc === null || ttc > 3 || Math.abs(v) < 0.3)) {
     aeb = false;
     ap.aebHoldS = Math.abs(v) < 0.3 ? 1.5 : 0;
     if (ap.mode !== 'off') {
-      const r = disengageAutopilot(ap, 'Frenagem de emergência.');
+      const r = disengageAutopilot(ap, 'Emergency braking.');
       ap = r.autopilot;
       if (r.notice) notices.push(r.notice);
       accelCommand = null;
@@ -430,7 +430,7 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     forceHold = true;
   }
 
-  // ---------- Assistência de faixa (sem Autosteer) ----------
+  // ---------- Lane assist (without Autosteer) ----------
   let assistDeg = 0;
   ap.laneDeparture = 'none';
   if (ap.mode !== 'autosteer' && inp.settings.laneAssist !== 'off' && inp.turnSignal === 'off' && kph > 64 && kph < 145 && !w.offRoad) {
@@ -447,15 +447,15 @@ export function stepAutopilot(inp: AutopilotStepInput, dt: number): AutopilotSte
     }
   }
 
-  // ---------- Limite de velocidade ----------
+  // ---------- Speed limit ----------
   const limit = road.speedLimitAt(w.egoS);
   const exceeded = inp.settings.speedLimitWarning !== 'off' && kph > limit + inp.settings.speedOffsetKph + 3;
   if (exceeded && !ap.speedLimitExceeded && inp.settings.speedLimitWarning === 'chime') {
-    notices.push({ code: 'SPD_limit', severity: 'info', title: `Limite de velocidade ${limit} km/h`, message: 'Velocidade acima do limite da via.', durationS: 3 });
+    notices.push({ code: 'SPD_limit', severity: 'info', title: `Speed limit ${limit} km/h`, message: 'Speed above the road limit.', durationS: 3 });
   }
   ap.speedLimitExceeded = exceeded;
 
-  // ---------- Aceleração consciente de obstáculos ----------
+  // ---------- Obstacle-aware acceleration ----------
   const obstacleAhead = inp.gear === 'D' ? perception.frontObstacleM : inp.gear === 'R' ? perception.rearObstacleM : null;
   const obstacleLimit = Math.abs(v) < kphToMps(16) && obstacleAhead !== null && obstacleAhead < 2.5 && inp.input.throttle > 0.5;
 

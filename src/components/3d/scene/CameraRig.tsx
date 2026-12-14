@@ -1,5 +1,5 @@
-// Câmera: órbita suave (touch/mouse) em P; perseguição traseira-superior em D/R/N, com
-// transição animada entre os modos. A cena é ego-cêntrica: o carro está na origem.
+// Camera: smooth orbit (touch/mouse) in P; rear-top chase in D/R/N, with an animated
+// transition between modes. The scene is ego-centric: the car sits at the origin.
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -16,7 +16,7 @@ export function CameraRig({ parked }: { parked: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const camera = useThree((s) => s.camera);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
-  // Painel estreito (retrato) → afasta a câmera para o carro caber na largura.
+  // Narrow (portrait) panel → move the camera back so the car fits the width.
   const parkedPose = PARKED_CAMERA.clone().multiplyScalar(Math.min(2.3, Math.max(1, 0.9 / aspect)));
   const transition = useRef(0);
   const lookAt = useRef(new THREE.Vector3().copy(parked ? PARKED_TARGET : CHASE_TARGET));
@@ -43,9 +43,9 @@ export function CameraRig({ parked }: { parked: boolean }) {
       }
       return;
     }
-    // Perseguição: leve "respiração" de altura com a velocidade (sensação de movimento).
+    // Chase: slight height "breathing" with speed (sense of motion).
     const v = Math.abs(useCarStore.getState().drive.speedMps);
-    // Painel em retrato: câmera mais alta e afastada, mostrando mais pista à frente.
+    // Portrait panel: higher and farther camera, showing more road ahead.
     const portrait = Math.min(1.45, Math.max(1, 0.75 / aspect));
     const desired = CHASE_CAMERA.clone().multiplyScalar(portrait).add(new THREE.Vector3(0, Math.min(v / 40, 1) * 0.7, Math.min(v / 40, 1) * 1.2));
     camera.position.lerp(desired, transition.current > 0 ? k : 1 - Math.exp(-dt * 6));

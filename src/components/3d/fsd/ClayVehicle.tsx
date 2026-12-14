@@ -1,5 +1,5 @@
-// Veículos do tráfego no estilo "argila" da visualização: volumes arredondados por tipo,
-// rodas, luzes de freio e setas. Desenho genérico próprio.
+// Traffic vehicles in the visualization "clay" style: rounded volumes per type,
+// wheels, brake lights and turn signals. Original generic design.
 
 import { forwardRef, useMemo } from 'react';
 import { RoundedBox } from '@react-three/drei';
@@ -65,7 +65,7 @@ export const ClayVehicle = forwardRef<THREE.Group, { type: TrafficVehicleType; m
       {axles.map((z) =>
         xs.map((x) => <mesh key={`${x}:${z}`} geometry={wheelGeo} material={mats.tire} position={[x, sh.wheelR, z]} />),
       )}
-      {/* Traseira (+Z): freio e setas. */}
+      {/* Rear (+Z): brake lights and turn signals. */}
       <mesh position={[0, sh.bodyY + sh.bodyH * 0.15, L / 2 + 0.005]} material={mats.brake}>
         <planeGeometry args={[W * 0.8, 0.08]} />
       </mesh>

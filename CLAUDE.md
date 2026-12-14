@@ -1,195 +1,199 @@
-# CLAUDE.md — EV Cockpit OS (simulador estilo V12)
+# CLAUDE.md — EV Cockpit OS (V12-style simulator)
 
-Simulador web (PWA) de uma interface automotiva no estilo da interface V12 dos
-sedãs/SUVs elétricos (layout Model 3/Y), com telemetria, física veicular,
-sistemas da carroceria, Autopilot simulado e visualização 3D procedural.
-Roda em iPad (gestos touch, tela cheia, paisagem) e em laptops (teclado).
+Web (PWA) simulator of an automotive interface in the style of the V12 interface found in
+electric sedans/SUVs (Model 3/Y layout), with telemetry, vehicle physics, body systems,
+a simulated Autopilot and procedural 3D visualization. Runs on iPad (touch gestures,
+fullscreen, landscape) and on laptops (keyboard).
 
-> Projeto independente, sem afiliação com nenhuma montadora. **Não usar**
-> logotipos, fontes proprietárias, sons, ícones ou modelos 3D extraídos de
-> produtos reais. Tudo aqui é desenhado/gerado no código. Nomes de recursos
-> (Autosteer, TACC, Sentry etc.) são usados de forma descritiva.
+> Independent project, not affiliated with any automaker. **Do not use** logos, proprietary
+> fonts, sounds, icons or 3D models extracted from real products. Everything here is drawn
+> or generated in code. Feature names (Autosteer, TACC, Sentry, etc.) are used descriptively.
+
+## Language
+
+**Everything in the repository is in English**: code, comments, identifiers, UI text,
+tests, docs, screenshots and commit messages.
 
 ## Stack
 
-| Camada | Tecnologia |
+| Layer | Technology |
 | --- | --- |
 | Core | React 19, TypeScript 5.9 (strict), Vite 8 |
-| Estilo | Tailwind CSS v4 (`@tailwindcss/vite`, tokens em `src/index.css`) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`, tokens in `src/index.css`) |
 | 3D | three.js, `@react-three/fiber` 9, `@react-three/drei` 10 |
-| Estado | Zustand 5 (`persist` em `localStorage`) |
-| Ícones/Mapas | `lucide-react`, MapLibre GL JS (Fase 3) |
+| State | Zustand 5 (`persist` to `localStorage`) |
+| Icons/Maps | `lucide-react`, MapLibre GL JS |
 | PWA | `vite-plugin-pwa` (fullscreen + landscape, Workbox offline) |
-| Testes | Vitest (módulos puros de `src/sim`) |
+| Tests | Vitest (pure `src/sim` modules) |
 
-Comandos: `npm run dev` · `npm run build` · `npm test` · `npm run typecheck` · `npm run lint`.
+Commands: `npm run dev` · `npm run build` · `npm test` · `npm run typecheck` · `npm run lint`.
 
-## Fases
+## Phases
 
-1. **Fase 1 — Telemetria + Física** (concluída): `src/sim/*`, `src/store/*`, `src/hooks/*`.
-2. **Fase 2 — 3D procedural + cena FSD** (concluída): `src/components/3d/*`.
-3. **Fase 3 — UI V12** (concluída): split-screen 35/65, dock inferior touch, seletor de
-   marchas por arrasto, mapa MapLibre com navegação na rodovia simulada, apps flutuantes
-   (Câmeras, Mídia, Navegador, Arcade, Energia, Carregadores, Clima) e Configurações
-   completas (inclui Serviço com telemetria crua e atualização de software simulada).
+1. **Phase 1 — Telemetry + physics** (done): `src/sim/*`, `src/store/*`, `src/hooks/*`.
+2. **Phase 2 — Procedural 3D + driving scene** (done): `src/components/3d/*`.
+3. **Phase 3 — V12 UI** (done): 35/65 split screen, touch bottom dock, drag gear selector,
+   MapLibre map with navigation on the simulated highway, floating apps (Cameras, Media,
+   Browser, Arcade, Energy, Chargers, Climate) and full Settings (including Service with raw
+   telemetry and a simulated software update).
 
-## Arquitetura
+## Architecture
 
 ```
 src/
-  config/        especificação física do veículo, software, modelo 3D (procedural | glb)
-  types/         tipos do domínio (VehicleSimState, Gear, ClosureId…)
-  sim/           MOTOR DE SIMULAÇÃO — funções puras, sem React, testáveis
-    math.ts            utilitários numéricos (clamp, approach, lerp, tabela)
-    random.ts          PRNG determinístico (mulberry32) para estrada/tráfego
-    powertrain.ts      pedal → força (curva torque/potência, regen one-pedal, Creep/Roll/Hold)
-    dynamics.ts        dinâmica longitudinal + cinemática bicicleta em coordenadas de Frenet
-    battery.ts         OCV × SoC, tensão/corrente do pack, térmica, limites, autonomia
-    charging.ts        curvas DC/AC, LED da porta, tempo até o limite
-    climate.ts         modelo térmico da cabine, bomba de calor (COP), aquecedores
-    tires.ts           TPMS: pressão × temperatura (Gay-Lussac), vazamento
-    lights.ts          farol automático, farol alto auto, setas (auto-cancelamento), freio/ré
-    wipers.ts          sensor de chuva, ciclos intermitentes/contínuos
-    environment.ts     hora do dia, elevação solar, clima, temperatura externa
-    road.ts            rodovia procedural infinita (clotoides, limites, obras)
-    navigation.ts      POIs na rodovia (carregadores, cidades, serviços), ETA, SoC na chegada
-    geo.ts             projeção mundo (m) ↔ lat/lon do "GPS simulado" (origem em SIM_ORIGIN)
-    traffic.ts         tráfego IDM + troca de faixa (MOBIL simplificado)
-    autopilot.ts       TACC, Autosteer, troca de faixa automática, FCW/AEB, BSD, LDW, nag
-    alerts.ts          catálogo de alertas por condição + notificações efêmeras
-    commands.ts        regras de comando (marcha, travas, portas, carregamento, stalk)
-    simulation.ts      `stepSimulation(state, input, dt)` — compõe todos os subsistemas
+  config/        vehicle physical spec, software info, 3D model source (procedural | glb)
+  types/         domain types (VehicleSimState, Gear, ClosureId…)
+  sim/           SIMULATION ENGINE — pure functions, no React, testable
+    math.ts            numeric helpers (clamp, approach, lerp, table lookup)
+    random.ts          deterministic PRNG (mulberry32) for road/traffic
+    powertrain.ts      pedal → forces (torque/power curve, one-pedal regen, Creep/Roll/Hold)
+    dynamics.ts        longitudinal dynamics + kinematic bicycle model in Frenet coordinates
+    battery.ts         OCV × SoC, pack voltage/current, thermal model, limits, range
+    charging.ts        DC/AC curves, port LED, time to limit
+    climate.ts         cabin thermal model, heat pump (COP), heaters
+    tires.ts           TPMS: pressure × temperature (Gay-Lussac), leaks
+    lights.ts          auto headlights, auto high beam, self-cancelling signals, brake/reverse
+    wipers.ts          rain sensor, intermittent/continuous cycles
+    environment.ts     time of day, solar elevation, weather, outside temperature
+    road.ts            infinite procedural highway (clothoids, speed limits, work zones)
+    navigation.ts      POIs on the highway (chargers, cities, services), ETA, arrival SoC
+    geo.ts             world (m) ↔ lat/lon projection of the "simulated GPS" (SIM_ORIGIN)
+    traffic.ts         IDM traffic + lane changes (simplified MOBIL)
+    autopilot.ts       TACC, Autosteer, auto lane change, FCW/AEB, BSD, LDW, hands-on nag
+    alerts.ts          condition-based alert catalog + ephemeral notifications
+    commands.ts        command rules (gear, locks, doors, charging, stalk)
+    simulation.ts      `stepSimulation(state, input, dt)` — composes every subsystem
   store/
-    carStore.ts        Zustand: estado completo + ações + `tick(dt)` + persistência
-    inputStore.ts      entradas do motorista (pedais, volante) — não persistido
-    uiStore.ts         estado da UI: app aberto, destino, mapa, mídia, volume, brilho, update
-    energyStore.ts     histórico de consumo (amostra a cada 100 m) para o app Energia
+    carStore.ts        Zustand: full state + actions + `tick(dt)` + persistence
+    inputStore.ts      driver inputs (pedals, wheel) — not persisted
+    uiStore.ts         UI state: open app, destination, map, media, volume, brightness, update
+    energyStore.ts     consumption history (one sample per 100 m) for the Energy app
   hooks/
-    useSimulationLoop.ts   rAF com passo fixo (120 Hz) + catch-up quando a aba volta
-    useKeyboardControls.ts teclado → inputStore / comandos
-    useNavigationAutomation.ts pré-condicionamento, chegada, aviso de carga insuficiente
-    useSoftwareUpdater.ts      máquina de estados da atualização de software simulada
+    useSimulationLoop.ts       rAF with a fixed 120 Hz step + catch-up when the tab returns
+    useKeyboardControls.ts     keyboard → inputStore / commands
+    useNavigationAutomation.ts preconditioning, arrival, insufficient-charge warning
+    useSoftwareUpdater.ts      simulated software update state machine
   components/
-    3d/scene/      Canvas, iluminação, ambiente, câmera (órbita P ↔ perseguição D/R)
-    3d/car/        carro procedural (loft paramétrico), rodas, luzes, portas, interior, GLB
-    3d/parked/     botões 3D flutuantes (frunk, porta-malas, trava, porta de carga)
-    3d/fsd/        estrada, faixas, caminho Autosteer, tráfego, cones, placas, chuva
-    controls/      controles virtuais touch (volante, pedais, setas, Autopilot)
+    3d/scene/      Canvas, lighting, environment, camera (orbit in P ↔ chase in D/R)
+    3d/car/        procedural car (parametric loft), wheels, lights, doors, interior, GLB
+    3d/parked/     floating 3D buttons (frunk, trunk, lock, charge port)
+    3d/fsd/        road, lane lines, Autosteer path, traffic, cones, signs, rain
+    controls/      virtual touch controls (wheel, pedals, turn signals, Autopilot)
     ui/
       layout/      AppShell, LeftPanel, StatusCluster, GearSelector, TopBar, AlertStack
-      dock/        Dock (temperaturas/volume por arrasto, bancos, apps, gaveta)
-      map/         MapView (MapLibre), estilo próprio, camadas do simulador, NavPanels
-      apps/        AppWindow + Câmeras, Mídia (WebAudio generativo), Navegador, Arcade,
-                   Energia, Carregadores, Clima
-      settings/    SettingsApp, abas, SoftwareTab, TelemetryPanel (Serviço)
-      primitives.tsx  Toggle, Segmented, Slider, SettingRow… (alvos ≥ 44 px)
-  dev/scenarios.ts cenários de demonstração por URL (?demo=, ?app=, ?tab=, ?nav=…)
+      dock/        Dock (drag temperature/volume, seat heaters, apps, drawer)
+      map/         MapView (MapLibre), custom style, simulator layers, NavPanels
+      apps/        AppWindow + Cameras, Media (generative WebAudio), Browser, Arcade,
+                   Energy, Chargers, Climate
+      settings/    SettingsApp, tabs, SoftwareTab, TelemetryPanel (Service)
+      primitives.tsx  Toggle, Segmented, Slider, SettingRow… (targets ≥ 44 px)
+  dev/scenarios.ts URL-driven demo scenarios (?demo=, ?app=, ?tab=, ?nav=…)
 ```
 
-### Fluxo de dados
+### Data flow
 
 ```
-teclado/touch ──► inputStore ─┐
-                              ├─► useSimulationLoop (120 Hz fixo) ─► stepSimulation() ─► carStore.set()
-ações da UI ──► carStore ─────┘                                                        │
-                                                    3D: useFrame + getState() (sem re-render)
-                                                    UI: seletores Zustand (re-render por fatia)
+keyboard/touch ──► inputStore ─┐
+                               ├─► useSimulationLoop (fixed 120 Hz) ─► stepSimulation() ─► carStore.set()
+UI actions ──► carStore ───────┘                                                       │
+                                             3D: useFrame + getState() (no re-render)
+                                             UI: Zustand selectors (re-render per slice)
 ```
 
-Regras:
-- **Toda regra de negócio fica em `src/sim`** (puro). Componentes não calculam física.
-- `stepSimulation` não muta: devolve um novo `VehicleSimState`.
-- Componentes 3D leem estado de alta frequência via `useCarStore.getState()` dentro de
-  `useFrame`; só assinam com seletor o que é discreto (ex.: farol ligado, marcha).
-- Persistência via `partialize`: configurações, SoC/energia, odômetro, viagens, travas,
-  climatização, modos de luz/limpador, TPMS, ambiente. Dinâmica (velocidade, tráfego) nunca.
-  Ao reidratar: marcha `P`, velocidade 0.
+Rules:
+- **All business rules live in `src/sim`** (pure). Components never compute physics.
+- `stepSimulation` does not mutate: it returns a new `VehicleSimState`.
+- 3D components read high-frequency state via `useCarStore.getState()` inside `useFrame`;
+  they only subscribe with selectors to discrete values (e.g. headlights on, gear).
+- Persistence via `partialize`: settings, SoC/energy, odometer, trips, locks, climate,
+  light/wiper modes, TPMS, environment. Dynamics (speed, traffic) never.
+  On rehydration: gear `P`, speed 0.
 
-## Convenções físicas (obrigatórias)
+## Physical conventions (mandatory)
 
-- **SI internamente**: m, s, kg, N, W, °C. Conversões só na borda (`kph`, `psi`, `kWh`).
-- **Eixos 3D**: Y para cima; o carro aponta para **−Z**; direita = +X.
-  Yaw ψ positivo = giro anti-horário visto de cima (= virar à **esquerda**).
-  Frente do carro com yaw ψ: `(−sin ψ, 0, −cos ψ)`; esquerda: `(−cos ψ, 0, sin ψ)`.
-- **Volante e rodas**: ângulo positivo = esquerda. Entrada "direita" do usuário é negativa.
-- **Frenet**: `s` = distância ao longo do eixo da via; `d` = deslocamento lateral, positivo
-  para a esquerda; `ψr` = yaw relativo à tangente. Curvatura κ > 0 = curva à esquerda.
+- **SI internally**: m, s, kg, N, W, °C. Conversions only at the edge (`kph`, `psi`, `kWh`).
+- **3D axes**: Y up; the car faces **−Z**; right = +X.
+  Positive yaw ψ = counter-clockwise seen from above (= turning **left**).
+  Car forward with yaw ψ: `(−sin ψ, 0, −cos ψ)`; left: `(−cos ψ, 0, sin ψ)`.
+- **Steering wheel and wheels**: positive angle = left. A "right" user input is negative.
+- **Frenet**: `s` = distance along the road centerline; `d` = lateral offset, positive to
+  the left; `ψr` = yaw relative to the tangent. Curvature κ > 0 = left turn.
   - `ṡ = v·cos ψr / (1 − κ·d)`, `ḋ = v·sin ψr`, `ψ̇r = v·tan δ / L − κ·ṡ`.
-- **Faixas**: 3 faixas de 3,6 m; índice 0 = mais à esquerda. Centro da faixa i: `d = (1 − i)·3,6`.
-- **Velocidade** `speedMps` é assinada (negativa em ré).
-- **Potência** `packPowerKw` positiva = descarga, negativa = regen/carga.
-- **Origem do carro**: no chão, no centro do entre-eixos. Eixo dianteiro em `z = −L/2`.
+- **Lanes**: 3 lanes of 3.6 m; index 0 = leftmost. Lane i center: `d = (1 − i)·3.6`.
+- **Speed** `speedMps` is signed (negative in reverse).
+- **Power** `packPowerKw` positive = discharge, negative = regen/charging.
+- **Car origin**: on the ground at the wheelbase center. Front axle at `z = −L/2`.
 
-## Engenharia do veículo (`config/vehicleSpec.ts`)
+## Vehicle engineering (`config/vehicleSpec.ts`)
 
-Valores de referência de um sedã elétrico AWD de longa autonomia (ordem de grandeza
-pública, não dados de fabricante): massa 1.900 kg, Cd 0,23, A 2,22 m², entre-eixos
-2,875 m, roda 0,334 m, redução 9:1, 324 kW pico, ~15 kN de tração, regen 80 kW,
-bateria 75 kWh úteis (96s), consumo nominal 132 Wh/km.
+Reference values for a long-range AWD electric sedan (public orders of magnitude, not
+manufacturer data): mass 1,900 kg, Cd 0.23, A 2.22 m², wheelbase 2.875 m, wheel 0.334 m,
+9:1 reduction, 324 kW peak, ~15 kN traction, 80 kW regen, 75 kWh usable battery (96s),
+132 Wh/km rated consumption.
 
-Automação implementada (todas em `src/sim`):
-- **Marcha**: sair de P exige freio; P só abaixo de 3 km/h; D↔R só abaixo de 8 km/h;
-  cabo conectado bloqueia sair de P; **Auto-Park** ao abrir a porta do motorista parado.
-- **Stalk**: baixo = D; em D, 1× = TACC, 2× rápido = Autosteer; cima = R ou desengata.
-- **Travas**: trava ao arrancar (> 8 km/h), destrava em P (configuráveis), espelhos recolhem.
-- **Fechamentos**: frunk/porta-malas/porta de carga só em P; portas não abrem > 5 km/h.
-- **Autopilot**: TACC (IDM com distância 1–7), Autosteer (pure pursuit + feedforward de
-  curvatura), troca de faixa pela seta com checagem de ponto cego, nag de mãos no volante
-  com strike, limite de 140 km/h, FCW (sensibilidade) e AEB, LDW/assistência, aviso de
-  limite de velocidade, aceleração reduzida por obstáculo, stop & go.
-- **Energia**: OCV×SoC, R interna, I²R, regen limitado por SoC alto/bateria fria,
-  bomba de calor com COP, cargas auxiliares, autonomia nominal × projetada.
-- **Carregamento**: Supercharger (curva DC até 250 kW), AC 11 kW, portátil 7,4 kW,
-  limite de carga, LED da porta, trava do cabo, fechamento automático da porta.
-- **Clima/luz/limpador/TPMS**: proteção contra superaquecimento da cabine, faróis
-  automáticos pela elevação solar, farol alto automático, setas com auto-cancelamento,
-  limpador automático pelo sensor de chuva, alertas de pressão de pneu.
+Implemented automation (all in `src/sim`):
+- **Gears**: leaving P requires the brake; P only below 3 km/h; D↔R only below 8 km/h;
+  a connected cable blocks leaving P; **Auto-Park** when the driver door opens at standstill.
+- **Stalk**: down = D; in D, 1× = TACC, 2× quickly = Autosteer; up = R or disengage.
+- **Locks**: drive-away locking (> 8 km/h), unlock on park (configurable), mirrors fold.
+- **Closures**: frunk/trunk/charge port only in P; doors do not open above 5 km/h.
+- **Autopilot**: TACC (IDM with following distance 1–7), Autosteer (pure pursuit + curvature
+  feedforward), lane change via turn signal with blind-spot check, hands-on nag with strikes,
+  140 km/h limit, FCW (sensitivity) and AEB, LDW/assist, speed limit warning,
+  obstacle-aware acceleration, stop & go.
+- **Energy**: OCV×SoC, internal resistance, I²R, regen limited at high SoC/cold battery,
+  heat pump with COP, auxiliary loads, rated vs projected range.
+- **Charging**: fast DC charging (curve up to 250 kW), 11.5 kW AC, 7.4 kW mobile, charge
+  limit, port LED, cable latch, automatic port closing, preconditioning when navigating.
+- **Climate/lights/wipers/TPMS**: cabin overheat protection, automatic headlights from solar
+  elevation, auto high beam, self-cancelling turn signals, rain-sensing wipers, tire
+  pressure alerts.
 
-## Engenharia 3D
+## 3D engineering
 
-- Carro **procedural** (`components/3d/car/bodyGeometry.ts`): superfície paramétrica
-  `P(u, t)` — `u` ao longo do comprimento, `t` ao redor da seção (0 = fundo, 1 = teto) —
-  "loftada" em malha. Portas, frunk e porta-malas são **recortes da mesma grade**, então
-  fecham sem frestas e abrem com pivô na dobradiça. Mesmo geometry, dois materiais:
-  `FrontSide` (pintura) e `BackSide` (acabamento interno escuro).
-- Caixas de roda: a seção é truncada por `zArch(u)`, gerando os arcos na silhueta.
-- Rodas: pneu por `LatheGeometry`, aro aero por `ExtrudeGeometry` com furos; Ackermann real.
-- Luzes: faixas que acompanham a superfície (ribbons por amostragem de `P(u,t)`),
-  feixe volumétrico dos faróis, luz de freio por desaceleração (inclui regen > 1,3 m/s²).
-- **GLB futuro**: `config/vehicleModel.ts` → `source: 'gltf'` + `url`. Nós com nomes
-  convencionais (`door_fl`, `wheel_fl`, `frunk`… ver `public/models/README.md`) recebem
-  as mesmas animações. Falha de carga cai para o procedural.
-- Câmera: `P` → órbita (touch/mouse, sem pan, limites polares); `D/R/N` → perseguição
-  traseira-superior. A cena é **ego-cêntrica**: o carro fica na origem e o mundo é
-  transformado pelo inverso da pose do ego (precisão float32 em viagens longas).
-- Estrada em pedaços (chunks) de 50 m com vértices locais ao pedaço.
-- Performance iPad: sem pós-processamento, sombras por contato só em P, sombra "blob"
-  em D, `dpr` limitado a 2, geometrias memoizadas e descartadas.
+- **Procedural** car (`components/3d/car/bodyGeometry.ts`): parametric surface `P(u, q)` —
+  `u` along the length, `q` around the half-section (0 = bottom, TOP = roof) — lofted into
+  a mesh. Doors, frunk and trunk are **cut-outs of the same grid**, so they close without
+  gaps and open around their hinge. Same geometry, two materials: `FrontSide` (paint) and
+  `BackSide` (dark inner finish).
+- Wheel arches: the section is clamped by the arch height, producing the arches in the silhouette.
+- Wheels: tire via `LatheGeometry`, aero rim via `ExtrudeGeometry` with holes; real Ackermann.
+- Lights: ribbons following the surface (sampled from `P(u, q)`), volumetric headlight beam,
+  brake lights on deceleration (including regen > 1.3 m/s²).
+- **Future GLB**: `config/vehicleModel.ts` → `source: 'gltf'` + `url`. Nodes with
+  conventional names (`door_fl`, `wheel_fl`, `frunk`… see `public/models/README.md`) receive
+  the same animations. A load failure falls back to the procedural model.
+- Camera: `P` → orbit (touch/mouse, no pan, polar limits); `D/R/N` → rear-top chase.
+  The scene is **ego-centric**: the car sits at the origin and the world is transformed by
+  the inverse ego pose (float32 precision on long drives).
+- Road built in 50 m chunks with chunk-local vertices.
+- iPad performance: no post-processing, contact shadows only in P, "blob" shadow in D,
+  `dpr` capped at 2, memoized and disposed geometries.
 
-## Regras de design (UI V12)
+## Design rules (V12 UI)
 
-- Modo escuro padrão: fundo `#000`/`#111`, superfícies `#1c1c1e`, texto `#f5f5f7`,
-  secundário `#8e8e93`, acento azul `#3e6ae1`, Autosteer azul `#2f7bff`, alerta `#e82127`,
-  âmbar `#f5a623`, verde de carga `#30d158`. Modo claro: fundo `#f2f2f2`, texto `#171a20`.
-- Tipografia: Inter Variable (self-hosted). Números de velocidade em peso 500, tabular.
-- Cantos 12–16 px, sem sombras pesadas, transições 200–300 ms `ease-out`.
-- Alvos de toque ≥ 44 px; gestos com Pointer Events + `setPointerCapture`;
-  `touch-action: none` em superfícies arrastáveis; sem zoom por pinça na página.
-- Layout: painel esquerdo 35% (3D, velocímetro, marchas na borda esquerda, bateria,
-  telltales) | painel direito 65% (mapa, busca, carregadores, apps flutuantes).
-  Dock inferior fixo: temperatura motorista/passageiro (arrastar), bancos, volume, apps.
-- Tema: variáveis CSS em `index.css` (`[data-theme=dark|light]`), aplicadas pelo AppShell;
-  classes Tailwind `bg-ui-*`/`text-ui-*` leem as variáveis (`@theme inline`).
-- Mapa: tiles vetoriais OpenFreeMap (sem chave) com estilo próprio; se falharem, cai para
-  estilo offline (só a rodovia simulada e os POIs). O worker do MapLibre é apontado via
-  `?url` (o pré-empacotamento do Vite quebra o caminho relativo).
-- Apps abrem um por vez (`uiStore.openApp`) em `AppWindow` sobre o mapa.
-- Textos da UI em pt-BR.
+- Dark mode by default: background `#000`/`#111`, surfaces `#1c1c1e`, text `#f5f5f7`,
+  secondary `#8e8e93`, blue accent `#3e6ae1`, Autosteer blue `#2f7bff`, alert `#e82127`,
+  amber `#f5a623`, charging green `#30d158`. Light mode: background `#f2f2f2`, text `#171a20`.
+- Typography: Inter Variable (self-hosted). Speed numbers at weight 500, tabular.
+- 12–16 px corners, no heavy shadows, 200–300 ms `ease-out` transitions.
+- Touch targets ≥ 44 px; gestures with Pointer Events + `setPointerCapture`;
+  `touch-action: none` on draggable surfaces; no pinch zoom on the page.
+- Layout: left panel 35% (3D, speedometer, gears on the left edge, battery, telltales) |
+  right panel 65% (map, search, chargers, floating apps). Fixed bottom dock: driver/passenger
+  temperature (drag), seat heaters, volume, apps.
+- Theme: CSS variables in `index.css` (`[data-theme=dark|light]`), applied by AppShell;
+  Tailwind `bg-ui-*`/`text-ui-*` classes read the variables (`@theme inline`).
+- Map: OpenFreeMap vector tiles (no key) with a custom style and English labels; if they
+  fail, it falls back to an offline style (only the simulated highway and POIs). The MapLibre
+  worker is pointed to via `?url` (Vite pre-bundling breaks the relative path).
+- Apps open one at a time (`uiStore.openApp`) in an `AppWindow` over the map.
+- UI text in English (US). Metric units by default, imperial available in Settings.
 
-## Convenções de código
+## Code conventions
 
-- TypeScript strict, sem `any`. Sem `// TODO`/placeholders: código entregue funciona.
-- Funções de `src/sim` recebem estado + `dt` e retornam estado novo; cobrir com Vitest.
-- Componentes React em PascalCase, um componente principal por arquivo.
-- Imports com alias `@/` → `src/`.
-- Commits em português, imperativo, escopo entre colchetes opcional.
+- Strict TypeScript, no `any`. No `// TODO`/placeholders: delivered code works.
+- `src/sim` functions take state + `dt` and return new state; cover them with Vitest.
+- React components in PascalCase, one main component per file.
+- Imports with the `@/` alias → `src/`.
+- Commit messages in English, imperative mood.

@@ -1,5 +1,5 @@
-// Interior simplificado (visível pelas portas abertas e pelo teto de vidro):
-// bancos, painel com faixa decorativa, tela central horizontal, volante que gira, console.
+// Simplified interior (visible through the open doors and the glass roof):
+// seats, dashboard with a decorative strip, horizontal center screen, turning wheel, console.
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -37,21 +37,21 @@ export function CarInterior() {
       <Seat x={-0.38} z={zFront} />
       <Seat x={0.38} z={zFront} />
       <Seat x={0} z={zRear} width={1.32} />
-      {/* Painel horizontal com faixa decorativa. */}
+      {/* Horizontal dashboard with a decorative strip. */}
       <RoundedBox args={[1.6, 0.14, 0.42]} radius={0.04} position={[0, 0.8, zDash]} material={MATERIALS.interiorBlack} />
       <mesh position={[0, 0.83, zDash + 0.215]} material={MATERIALS.dashWood}>
         <boxGeometry args={[1.5, 0.045, 0.01]} />
       </mesh>
-      {/* Tela central horizontal. */}
+      {/* Horizontal center screen. */}
       <group position={[0, 0.98, zDash + 0.2]} rotation={[-0.32, 0, 0]}>
         <RoundedBox args={[0.4, 0.25, 0.025]} radius={0.01} material={MATERIALS.trimBlack} />
         <mesh position={[0, 0, 0.014]} material={MATERIALS.screen}>
           <planeGeometry args={[0.38, 0.23]} />
         </mesh>
       </group>
-      {/* Console central. */}
+      {/* Center console. */}
       <RoundedBox args={[0.24, 0.2, 0.9]} radius={0.04} position={[0, 0.42, uToZ(2.55)]} material={MATERIALS.interiorBlack} />
-      {/* Volante (motorista à esquerda). */}
+      {/* Steering wheel (driver on the left). */}
       <group position={[-0.38, 0.9, zDash + 0.4]} rotation={[0.42, 0, 0]}>
         <group ref={wheel}>
           <mesh material={MATERIALS.interiorBlack}>

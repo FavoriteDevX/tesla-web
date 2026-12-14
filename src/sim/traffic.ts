@@ -1,5 +1,5 @@
-// Tráfego procedural: Intelligent Driver Model (IDM) por faixa + troca de faixa
-// com critério de incentivo/segurança (MOBIL simplificado). Janela móvel ao redor do ego.
+// Procedural traffic: per-lane Intelligent Driver Model (IDM) + lane changes
+// with an incentive/safety criterion (simplified MOBIL). Moving window around the ego.
 
 import type { TrafficVehicle, TrafficVehicleType, TurnSignal } from '@/types/vehicle';
 import { clamp, kphToMps, lerp, smoothstep } from './math';
@@ -54,7 +54,7 @@ export interface EgoFootprint {
   widthM: number;
 }
 
-/** Faixas ocupadas por um corpo de largura `width` centrado em `d`. */
+/** Lanes occupied by a body of width `width` centered at `d`. */
 export function occupiedLanes(d: number, width: number): number[] {
   const lanes: number[] = [];
   for (let lane = 0; lane < LANE_COUNT; lane++) {
@@ -64,7 +64,7 @@ export function occupiedLanes(d: number, width: number): number[] {
   return lanes;
 }
 
-/** Aceleração IDM. `gap` em metros (Infinity = via livre), `dv` = v − v_líder. */
+/** IDM acceleration. `gap` in meters (Infinity = free road), `dv` = v − v_leader. */
 export function idmAcceleration(
   v: number,
   v0: number,
@@ -129,7 +129,7 @@ function followerIn(bodies: readonly Body[], selfId: number, s: number, length: 
 
 function desiredSpeed(v: Pick<TrafficVehicle, 's' | 'speedFactor' | 'lane'>): number {
   const limit = kphToMps(road.speedLimitAt(v.s));
-  // Faixa da esquerda um pouco mais rápida, da direita mais lenta (comportamento típico).
+  // Left lane slightly faster, right lane slower (typical behavior).
   const laneBias = [1.05, 1.0, 0.95][v.lane] ?? 1;
   return limit * v.speedFactor * laneBias;
 }
@@ -137,7 +137,7 @@ function desiredSpeed(v: Pick<TrafficVehicle, 's' | 'speedFactor' | 'lane'>): nu
 function spawnVehicle(rng: Rng, id: number, s: number, lane: number, speedScale = 1): TrafficVehicle {
   const type = weightedPick(rng, TYPE_WEIGHTS);
   const p = PROFILES[type];
-  // Veículos pesados preferem a faixa da direita.
+  // Heavy vehicles prefer the right lane.
   const finalLane = (type === 'truck' || type === 'bus') && rng() < 0.75 ? LANE_COUNT - 1 : lane;
   const speedFactor = randRange(rng, p.speedFactor[0], p.speedFactor[1]);
   const base: TrafficVehicle = {
@@ -177,7 +177,7 @@ export function targetTrafficCount(density: number): number {
   return Math.round(clamp(density, 0, 1) * MAX_TRAFFIC);
 }
 
-/** Popula a janela ao redor do ego. */
+/** Populates the window around the ego. */
 export function initTraffic(rng: Rng, ego: EgoFootprint, density: number, firstId: number): { vehicles: TrafficVehicle[]; nextId: number } {
   const vehicles: TrafficVehicle[] = [];
   let id = firstId;
@@ -198,7 +198,7 @@ export interface TrafficStepResult {
   nextId: number;
 }
 
-/** Avança o tráfego `dt` segundos. Função pura (exceto pelo consumo do RNG). */
+/** Advances traffic by `dt` seconds. Pure function (except for RNG consumption). */
 export function stepTraffic(
   vehicles: readonly TrafficVehicle[],
   ego: EgoFootprint,
@@ -258,7 +258,7 @@ export function stepTraffic(
         const ownAcc = idmAcceleration(v.speedMps, desired, ownLead.gap, v.speedMps - ownLead.speed, p.aMax, p.bComfort, p.headway);
         const newAcc = idmAcceleration(v.speedMps, desired, tLead.gap, v.speedMps - tLead.speed, p.aMax, p.bComfort, p.headway);
         let gain = newAcc - ownAcc;
-        // Regra de manter-se à direita: viés para a direita quando a faixa está livre.
+        // Keep-right rule: bias to the right when the lane is free.
         if (delta === 1) gain += tLead.gap > 90 ? 0.35 : 0;
         if (delta === -1 && !blocked) gain -= 0.4;
         if (gain > 0.25) candidates.push({ lane: tl, gain });
@@ -290,7 +290,7 @@ export function stepTraffic(
       stoppedTimerS: speed < 0.2 ? v.stoppedTimerS + dt : 0,
     };
 
-    // Reposicionamento na janela móvel (reciclagem).
+    // Repositioning within the moving window (recycling).
     if (next.s < ego.s - TRAFFIC_WINDOW_BEHIND_M) {
       const laneR = Math.floor(rng() * LANE_COUNT);
       const sR = ego.s + TRAFFIC_WINDOW_AHEAD_M - randRange(rng, 20, 90);
@@ -309,10 +309,10 @@ export function stepTraffic(
     out.push(next);
   }
 
-  // Ajuste de densidade: adiciona/remove gradualmente.
+  // Density adjustment: add/remove gradually.
   const target = targetTrafficCount(density);
   if (out.length > target) {
-    // Remove o mais distante do ego.
+    // Remove the one farthest from the ego.
     let worst = 0;
     for (let i = 1; i < out.length; i++) {
       if (Math.abs(out[i].s - ego.s) > Math.abs(out[worst].s - ego.s)) worst = i;

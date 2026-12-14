@@ -1,6 +1,6 @@
-// Navegação sobre a rodovia simulada: pontos de interesse determinísticos (carregadores,
-// cidades, áreas de serviço), métricas de rota (distância, ETA pelos limites de velocidade,
-// SoC previsto na chegada) e instruções turn-by-turn.
+// Navigation over the simulated highway: deterministic points of interest (chargers,
+// cities, service areas), route metrics (distance, ETA from speed limits,
+// predicted arrival SoC) and turn-by-turn instructions.
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import { hash01 } from './random';
@@ -15,18 +15,18 @@ export interface Poi {
   name: string;
   subtitle: string;
   s: number;
-  /** Lado da via (d) onde o acesso fica. */
+  /** Road side (d) where the exit is. */
   d: number;
   stalls?: number;
   maxKw?: number;
 }
 
 const CITY_NAMES = [
-  'Vila Aurora', 'Porto Claro', 'Santa Helena', 'Campo Alegre', 'Nova Esperança', 'Serra Dourada',
-  'Lagoa Bonita', 'Monte Verde', 'Rio Sereno', 'Bela Vista', 'Pedra Branca', 'Vale do Sol',
-  'São Bento do Norte', 'Alto Paraíso', 'Ribeirão Claro', 'Colina Azul',
+  'Aurora Falls', 'Clearport', 'Saint Helena', 'Fairfield', 'New Hope', 'Golden Ridge',
+  'Bonita Lake', 'Green Hills', 'Serene River', 'Bellevue', 'Whitestone', 'Sun Valley',
+  'North Bend', 'Paradise Heights', 'Clear Creek', 'Blue Hill',
 ];
-const CHARGER_NAMES = ['Parada Ipê', 'Estação Cerrado', 'Ponto Jatobá', 'Posto Aroeira', 'Estação Buriti', 'Parada Cedro', 'Estação Paineira', 'Ponto Jequitibá'];
+const CHARGER_NAMES = ['Ironwood Stop', 'Cedar Station', 'Maple Point', 'Oak Plaza', 'Birch Station', 'Pine Stop', 'Willow Station', 'Redwood Point'];
 
 const CITY_SPACING = 17_000;
 const CHARGER_SPACING = 36_000;
@@ -39,7 +39,7 @@ function cityAt(k: number): Poi {
     id: `city-${k}`,
     kind: 'city',
     name: CITY_NAMES[k % CITY_NAMES.length] + (k >= CITY_NAMES.length ? ` ${Math.floor(k / CITY_NAMES.length) + 1}` : ''),
-    subtitle: `Saída km ${Math.round(s / 1000)}`,
+    subtitle: `Exit at km ${Math.round(s / 1000)}`,
     s,
     d: EXIT_D,
   };
@@ -52,7 +52,7 @@ function chargerAt(k: number): Poi {
     id: `charger-${k}`,
     kind: 'charger',
     name: `${CHARGER_NAMES[k % CHARGER_NAMES.length]} — km ${Math.round(s / 1000)}`,
-    subtitle: `Carregador rápido · ${stalls} vagas · até 250 kW`,
+    subtitle: `Fast charger · ${stalls} stalls · up to 250 kW`,
     s,
     d: EXIT_D,
     stalls,
@@ -62,7 +62,7 @@ function chargerAt(k: number): Poi {
 
 function serviceAt(k: number): Poi {
   const s = 14_000 + k * SERVICE_SPACING + hash01(k, 0x5e2) * 5_000;
-  return { id: `service-${k}`, kind: 'service', name: `Área de serviço km ${Math.round(s / 1000)}`, subtitle: 'Restaurante · banheiros · café', s, d: EXIT_D };
+  return { id: `service-${k}`, kind: 'service', name: `Service area km ${Math.round(s / 1000)}`, subtitle: 'Restaurant · restrooms · coffee', s, d: EXIT_D };
 }
 
 function inRange(gen: (k: number) => Poi, spacing: number, s0: number, s1: number): Poi[] {
@@ -94,17 +94,17 @@ export function findPoi(id: string): Poi | null {
   return null;
 }
 
-/** Busca textual (sem acento, sem caixa) entre os POIs à frente. */
+/** Text search (accent- and case-insensitive) among the POIs ahead. */
 export function searchPois(query: string, fromS: number, rangeM = 250_000): Poi[] {
   const norm = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const q = norm(query.trim());
   const all = poisInRange(fromS, fromS + rangeM);
   if (!q) return all.filter((p) => p.kind !== 'service').slice(0, 8);
   const words = q.split(/\s+/);
-  return all.filter((p) => words.every((w) => norm(`${p.name} ${p.subtitle} ${p.kind === 'charger' ? 'carregador carga supercharger' : ''}`).includes(w))).slice(0, 12);
+  return all.filter((p) => words.every((w) => norm(`${p.name} ${p.subtitle} ${p.kind === 'charger' ? 'charger charging supercharger' : ''}`).includes(w))).slice(0, 12);
 }
 
-/** Consumo em regime permanente (Wh/km) a uma velocidade constante, com cargas auxiliares. */
+/** Steady-state consumption (Wh/km) at a constant speed, including auxiliary loads. */
 export function steadyStateWhPerKm(speedMps: number, auxKw: number): number {
   const v = Math.max(speedMps, 1);
   const force = 0.5 * SPEC.airDensityKgM3 * SPEC.dragCoefficient * SPEC.frontalAreaM2 * v * v + SPEC.rollingResistance * SPEC.massKg * G;
@@ -122,16 +122,16 @@ export interface RouteInfo {
   instructionDistanceM: number;
   arrived: boolean;
   passed: boolean;
-  /** Pré-condicionar a bateria (destino é carregador rápido a menos de 40 km). */
+  /** Precondition the battery (destination is a fast charger less than 40 km away). */
   precondition: boolean;
 }
 
 export function computeRoute(dest: Poi, egoS: number, socPercent: number, usableKwh: number, auxKw: number): RouteInfo {
   const remainingM = dest.s - egoS;
   if (remainingM < -150) {
-    return { remainingM, etaS: 0, energyKwh: 0, arrivalSocPercent: socPercent, instruction: 'Destino ficou para trás — retorne na próxima saída', instructionDistanceM: 0, arrived: false, passed: true, precondition: false };
+    return { remainingM, etaS: 0, energyKwh: 0, arrivalSocPercent: socPercent, instruction: 'Destination is behind you — turn around at the next exit', instructionDistanceM: 0, arrived: false, passed: true, precondition: false };
   }
-  // Integra trechos de 1 km com o limite de velocidade de cada zona (95% do limite).
+  // Integrate 1 km stretches with each zone speed limit (95% of the limit).
   let etaS = 0;
   let energyWh = 0;
   const step = 1000;
@@ -145,13 +145,13 @@ export function computeRoute(dest: Poi, egoS: number, socPercent: number, usable
   let instruction: string;
   let instructionDistanceM: number;
   if (remainingM <= 80) {
-    instruction = `Você chegou: ${dest.name}`;
+    instruction = `You have arrived: ${dest.name}`;
     instructionDistanceM = 0;
   } else if (remainingM < 2_400) {
-    instruction = exitM > 0 ? `Pegue a saída à direita — ${dest.name}` : `Destino à direita — ${dest.name}`;
+    instruction = exitM > 0 ? `Take the exit on the right — ${dest.name}` : `Destination on the right — ${dest.name}`;
     instructionDistanceM = exitM > 0 ? exitM : remainingM;
   } else {
-    instruction = 'Siga pela rodovia';
+    instruction = 'Continue on the highway';
     instructionDistanceM = remainingM - 2_000;
   }
   return {
@@ -167,7 +167,7 @@ export function computeRoute(dest: Poi, egoS: number, socPercent: number, usable
   };
 }
 
-/** Carregador mais próximo à frente que deixa chegar com reserva ≥ `reservePercent`. */
+/** Closest charger ahead that can be reached with a reserve ≥ `reservePercent`. */
 export function suggestCharger(egoS: number, socPercent: number, usableKwh: number, auxKw: number, reservePercent = 10): Poi | null {
   const chargers = poisInRange(egoS + 500, egoS + 400_000, ['charger']);
   let best: Poi | null = null;

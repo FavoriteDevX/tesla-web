@@ -1,4 +1,4 @@
-// Utilitários numéricos compartilhados pelo motor de simulação.
+// Numeric helpers shared by the simulation engine.
 
 export const KPH_PER_MPS = 3.6;
 export const G = 9.80665;
@@ -24,21 +24,21 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** Move `current` em direção a `target` com taxa máxima `rate` por segundo. */
+/** Moves `current` toward `target` at a maximum rate of `rate` per second. */
 export function approach(current: number, target: number, rate: number, dt: number): number {
   const step = rate * dt;
   if (current < target) return Math.min(current + step, target);
   return Math.max(current - step, target);
 }
 
-/** Filtro de primeira ordem com constante de tempo `tau` (s). */
+/** First-order filter with time constant `tau` (s). */
 export function lowPass(current: number, target: number, tau: number, dt: number): number {
   if (tau <= 0) return target;
   const alpha = 1 - Math.exp(-dt / tau);
   return current + (target - current) * alpha;
 }
 
-/** Interpolação linear em tabela ordenada [[x, y], ...], com saturação nas pontas. */
+/** Linear interpolation over a sorted table [[x, y], ...], saturating at the ends. */
 export function interpolateTable(table: readonly (readonly [number, number])[], x: number): number {
   if (x <= table[0][0]) return table[0][1];
   const last = table[table.length - 1];

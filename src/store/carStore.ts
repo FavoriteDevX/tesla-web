@@ -1,5 +1,5 @@
-// Store central do veículo: estado completo da simulação + ações (regras em src/sim/commands)
-// + tick do loop físico. Persistência parcial em localStorage.
+// Central vehicle store: full simulation state + actions (rules live in src/sim/commands)
+// + physics loop tick. Partial persistence in localStorage.
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -23,7 +23,7 @@ import { pushNotification } from '@/sim/alerts';
 import { isBrakeApplied } from './inputStore';
 
 export interface CarActions {
-  /** Avança a simulação `steps` passos de `dt` segundos com as mesmas entradas. */
+  /** Advances the simulation `steps` steps of `dt` seconds with the same inputs. */
   tick: (input: DriverInput, dt: number, steps?: number) => void;
   shiftGear: (gear: Gear) => void;
   stalkDown: () => void;
@@ -147,7 +147,7 @@ export const useCarStore = create<CarStore>()(
         autopilot: { followDistance: s.autopilot.followDistance, setSpeedKph: s.autopilot.setSpeedKph },
         lastWallClockMs: s.lastWallClockMs,
       }),
-      // Mescla profunda por fatia: o que não foi persistido vem do estado inicial (marcha P, v = 0).
+      // Deep merge per slice: anything not persisted comes from the initial state (gear P, v = 0).
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Record<keyof VehicleSimState, object>>;
         const out = { ...current } as CarStore;

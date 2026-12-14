@@ -1,5 +1,5 @@
-// Climatização: modelo térmico de um nó (cabine) com troca com o ambiente, ganho solar
-// pelo teto de vidro, ocupantes e bomba de calor (COP dependente da temperatura externa).
+// Climate: single-node cabin thermal model with ambient exchange, solar gain
+// through the glass roof, occupants and a heat pump (COP depends on outside temperature).
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import type { ClimateState, SeatId } from '@/types/vehicle';
@@ -35,13 +35,13 @@ export interface ClimateStepInput {
   occupied: boolean;
   parked: boolean;
   windowsVented: boolean;
-  /** Veículo "acordado" (motorista presente ou fora de P). */
+  /** Vehicle "awake" (driver present or out of P). */
   awake: boolean;
 }
 
 export interface ClimateStepOutput {
   climate: ClimateState;
-  /** Potência elétrica total da climatização (W). */
+  /** Total electrical climate power (W). */
   electricalW: number;
 }
 
@@ -51,7 +51,7 @@ export function stepClimate(prev: ClimateState, inp: ClimateStepInput, dt: numbe
   const hvacActive = c.on && (inp.awake || keepOn);
   const target = c.sync ? c.driverTempC : (c.driverTempC + c.passengerTempC) / 2;
 
-  // Proteção contra superaquecimento da cabine (carro estacionado e desocupado).
+  // Cabin overheat protection (car parked and unoccupied).
   const protection =
     !hvacActive && inp.parked && !inp.occupied && c.overheatProtection !== 'off' && (c.cabinTempC > 40 || (prev.overheatProtectionActive && c.cabinTempC > 37.5));
   c.overheatProtectionActive = protection;
@@ -69,7 +69,7 @@ export function stepClimate(prev: ClimateState, inp: ClimateStepInput, dt: numbe
   if (hvacActive || protection) {
     const goal = protection ? 38 : target;
     const err = goal - c.cabinTempC;
-    // LO/HI: extremos forçam capacidade máxima.
+    // LO/HI: the extremes force maximum capacity.
     const forceMax = protection ? 0 : target <= CLIMATE_MIN_C ? -1 : target >= CLIMATE_MAX_C ? 1 : 0;
     fan = c.auto || protection ? clamp(Math.round(2 + Math.abs(err) * 1.3), 1, 10) : c.fanSpeed;
     if (c.defrostFront) fan = Math.max(fan, 7);
@@ -84,7 +84,7 @@ export function stepClimate(prev: ClimateState, inp: ClimateStepInput, dt: numbe
       qHvac = Math.max(qReq, -SPEC.maxHvacCoolKw * 1000 * fanFactor);
       electrical += -qHvac / 2.8;
     } else {
-      // Só ventilação: no máximo leva a cabine à temperatura externa.
+      // Ventilation only: at most brings the cabin to the outside temperature.
       const vent = Math.min(0, (inp.outsideTempC - c.cabinTempC) * 45 * fan);
       qHvac = Math.max(qReq, vent);
     }

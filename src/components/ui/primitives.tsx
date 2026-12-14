@@ -1,4 +1,4 @@
-// Primitivos de UI do estilo V12: alvos de toque ≥ 44 px, arrasto por Pointer Events.
+// V12-style UI primitives: touch targets ≥ 44 px, drag via Pointer Events.
 
 import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 
@@ -46,7 +46,7 @@ export function Segmented<T extends string | number>({
   );
 }
 
-/** Slider horizontal arrastável (toque ou mouse), com marca de valor. */
+/** Draggable horizontal slider (touch or mouse) with a value readout. */
 export function Slider({
   value,
   min,

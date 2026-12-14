@@ -1,5 +1,5 @@
-// Estado da interface V12 (não é física do carro): app aberto, navegação, mapa, mídia,
-// volume, brilho, atualização de software. Persistência parcial.
+// V12 interface state (not car physics): open app, navigation, map, media,
+// volume, brightness, software update. Partial persistence.
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -14,14 +14,14 @@ export type UpdateStatus = 'idle' | 'checking' | 'upToDate' | 'available' | 'dow
 export const AVAILABLE_UPDATE = '2026.50.2';
 export const RELEASE_NOTES: Record<string, string[]> = {
   [SOFTWARE_INFO.version]: [
-    'Visualização de direção com trajetória planejada do Autosteer.',
-    'Pré-condicionamento automático da bateria ao navegar para carregador rápido.',
-    'Proteção contra superaquecimento da cabine com modo sem ar-condicionado.',
+    'Driving visualization with the planned Autosteer trajectory.',
+    'Automatic battery preconditioning when navigating to a fast charger.',
+    'Cabin overheat protection with a no-A/C mode.',
   ],
   [AVAILABLE_UPDATE]: [
-    'Troca de faixa automática mais suave em alta velocidade.',
-    'Estimativa de chegada considera os limites de velocidade da rota.',
-    'Novo modo de mapa com rumo para cima.',
+    'Smoother automatic lane changes at high speed.',
+    'Arrival estimates account for the speed limits along the route.',
+    'New heading-up map mode.',
   ],
 };
 
@@ -32,7 +32,7 @@ interface UiState {
   destination: Poi | null;
   selectedPoi: Poi | null;
   searchOpen: boolean;
-  /** Pedido de zoom (o id muda a cada clique). */
+  /** Zoom request (the id changes on every click). */
   mapZoomRequest: { id: number; delta: number };
   mapHeadingUp: boolean;
   mapFollow: boolean;
@@ -41,7 +41,7 @@ interface UiState {
   muted: boolean;
   brightness: number;
   showVirtualControls: boolean;
-  /** Exibir a bateria como autonomia em vez de porcentagem. */
+  /** Show the battery as range instead of percentage. */
   batteryAsRange: boolean;
   cameraView: CameraView;
   mediaPlaying: boolean;

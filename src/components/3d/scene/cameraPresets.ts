@@ -1,8 +1,8 @@
-// Posições de câmera do modo estacionado.
+// Parked-mode camera positions.
 
 import * as THREE from 'three';
 
-// Vistas pré-definidas (?cam=side|front|rear|top|threeQuarter|rearQuarter) para demonstração.
+// Predefined views (?cam=side|front|rear|top|threeQuarter|rearQuarter|rearLeft) for demos.
 const VIEWS: Record<string, [number, number, number]> = {
   threeQuarter: [-5.2, 2.5, -5.4],
   side: [-8.2, 1.05, 0],

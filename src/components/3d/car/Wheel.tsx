@@ -1,5 +1,5 @@
-// Roda completa: pneu (LatheGeometry), aro aerodinâmico (ExtrudeGeometry com janelas),
-// disco e pinça de freio. O grupo externo esterça; o interno gira com a velocidade.
+// Complete wheel: tire (LatheGeometry), aero rim (ExtrudeGeometry with windows),
+// brake disc and caliper. The outer group steers; the inner one spins with speed.
 
 import { forwardRef, useMemo } from 'react';
 import * as THREE from 'three';
@@ -14,7 +14,7 @@ function tireGeometry(): THREE.BufferGeometry {
   const hw = W / 2;
   const rr = 0.035;
   const pts: THREE.Vector2[] = [];
-  // Perfil (raio, eixo): talão interno → flanco → ombro → banda → ombro → flanco → talão.
+  // Profile (radius, axis): inner bead → sidewall → shoulder → tread → shoulder → sidewall → bead.
   pts.push(new THREE.Vector2(RIM_R, -hw + 0.012));
   pts.push(new THREE.Vector2((RIM_R + R - rr) / 2, -hw - 0.006));
   for (let i = 0; i <= 6; i++) {
@@ -48,7 +48,7 @@ function aeroRimGeometry(): THREE.BufferGeometry {
     shape.holes.push(hole);
   }
   const g = new THREE.ExtrudeGeometry(shape, { depth: 0.022, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2, curveSegments: 40 });
-  // Extrusão em +Z → face voltada para +X (lado externo da roda direita).
+  // Extrusion along +Z → face pointing to +X (outer side of the right wheel).
   g.rotateY(Math.PI / 2);
   g.translate(W / 2 - 0.04, 0, 0);
   return g;
@@ -85,13 +85,13 @@ function getShared() {
 }
 
 export interface WheelProps {
-  /** +1 roda direita, −1 esquerda (espelha o aro para fora). */
+  /** +1 right wheel, −1 left (mirrors the rim outward). */
   side: 1 | -1;
   position: [number, number, number];
   rimStyle?: 'aero' | 'dark';
 }
 
-/** O ref aponta para o grupo de esterço; o filho `userData.spin` gira. */
+/** The ref points to the steering group; the `spin` child rotates. */
 export const Wheel = forwardRef<THREE.Group, WheelProps>(function Wheel({ side, position, rimStyle = 'aero' }, ref) {
   const g = useMemo(getShared, []);
   return (

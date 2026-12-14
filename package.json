@@ -2,7 +2,7 @@
   "name": "tesla-web",
   "private": true,
   "version": "0.2.0",
-  "description": "Simulador web (PWA) de uma interface automotiva estilo Tesla V12 com telemetria, física veicular e visualização 3D procedural.",
+  "description": "Web (PWA) simulator of a Tesla V12-style automotive interface with telemetry, vehicle physics and procedural 3D visualization.",
   "type": "module",
   "scripts": {
     "dev": "vite --host",

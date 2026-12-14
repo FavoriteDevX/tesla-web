@@ -1,4 +1,4 @@
-// Registro do service worker (Workbox via vite-plugin-pwa). Atualiza automaticamente.
+// Service worker registration (Workbox via vite-plugin-pwa). Updates automatically.
 
 import { registerSW } from 'virtual:pwa-register';
 
@@ -7,7 +7,7 @@ export function registerServiceWorker(): void {
   registerSW({
     immediate: true,
     onOfflineReady() {
-      console.info('[PWA] Pronto para uso offline.');
+      console.info('[PWA] Ready to work offline.');
     },
   });
 }

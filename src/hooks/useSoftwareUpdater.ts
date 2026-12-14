@@ -1,5 +1,5 @@
-// Atualização de software simulada: verificar → disponível → baixar (progresso) → pronta →
-// instalar (só em P; tela de instalação) → nova versão + notas da versão.
+// Simulated software update: check → available → download (progress) → ready →
+// install (P only; install screen) → new version + release notes.
 
 import { useEffect } from 'react';
 import { useCarStore } from '@/store/carStore';
@@ -25,7 +25,7 @@ export function useSoftwareUpdater(): void {
         case 'downloading': {
           const p = Math.min(1, ui.updateProgress + dt / DOWNLOAD_S);
           ui.set({ updateProgress: p, updateStatus: p >= 1 ? 'ready' : 'downloading' });
-          if (p >= 1) useCarStore.getState().notify('SW_ready', 'info', 'Atualização pronta', `Versão ${AVAILABLE_UPDATE} pronta para instalar (veículo em P).`, 6);
+          if (p >= 1) useCarStore.getState().notify('SW_ready', 'info', 'Update ready', `Version ${AVAILABLE_UPDATE} ready to install (vehicle in P).`, 6);
           break;
         }
         case 'installing': {
@@ -36,7 +36,7 @@ export function useSoftwareUpdater(): void {
           const p = Math.min(1, ui.updateProgress + dt / INSTALL_S);
           if (p >= 1) {
             ui.set({ updateStatus: 'idle', updateProgress: 0, softwareVersion: AVAILABLE_UPDATE });
-            useCarStore.getState().notify('SW_done', 'info', 'Software atualizado', `Versão ${AVAILABLE_UPDATE} instalada.`, 6);
+            useCarStore.getState().notify('SW_done', 'info', 'Software updated', `Version ${AVAILABLE_UPDATE} installed.`, 6);
           } else {
             ui.set({ updateProgress: p });
           }

@@ -1,6 +1,5 @@
-// Seletor de marchas na borda esquerda (estilo V12 sem alavanca): arraste para cima = D,
-// para baixo = R, toque em P; segurar o centro por 1 s = N. As regras (freio, velocidade)
-// continuam no motor de simulação.
+// Gear selector on the left edge (stalkless V12 style): drag up = D, down = R, tap P;
+// hold the center for 1 s = N. The rules (brake, speed) stay in the simulation engine.
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
@@ -54,7 +53,7 @@ export function GearSelector() {
         onPointerUp={up}
         onPointerCancel={up}
         role="slider"
-        aria-label="Seletor de marchas: arraste para cima para D, para baixo para R, segure para N"
+        aria-label="Gear selector: drag up for D, down for R, hold for N"
         aria-valuetext={gear}
       >
         <ChevronUp size={16} className="text-ui-muted" />

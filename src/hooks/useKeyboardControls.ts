@@ -1,8 +1,8 @@
-// Teclado (laptop): WASD/setas dirigem; stalk e atalhos mapeados como no carro.
-//  W/↑ acelerador · S/↓/Espaço freio · A/D ←/→ volante
-//  E stalk baixo (D · 1× TACC · 2× Autosteer) · Q stalk cima (R / desengata) · P park · N neutro
-//  Z/X seta esq./dir. · H pisca-alerta · L faróis · K limpadores · +/- velocidade do cruzeiro
-//  [ / ] distância de seguimento · F frunk · T porta-malas · C porta de carga · U trava
+// Keyboard (laptop): WASD/arrows drive; stalk and shortcuts mapped like the car.
+//  W/↑ accelerator · S/↓/Space brake · A/D ←/→ steering
+//  E stalk down (D · 1× TACC · 2× Autosteer) · Q stalk up (R / disengage) · P park · N neutral
+//  Z/X left/right signal · H hazards · L headlights · K wipers · +/- cruise speed
+//  [ / ] follow distance · F frunk · T trunk · C charge port · U lock
 
 import { useEffect } from 'react';
 import { useCarStore } from '@/store/carStore';

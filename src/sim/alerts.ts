@@ -1,5 +1,5 @@
-// Alertas por condição (permanecem enquanto a condição for verdadeira) e notificações
-// efêmeras (eventos: marcha recusada, Autopilot desengatado etc.).
+// Condition alerts (active while the condition holds) and ephemeral notifications
+// (events: gear change refused, Autopilot disengaged, etc.).
 
 import type { AlertSeverity, VehicleAlert, VehicleNotification, VehicleSimState } from '@/types/vehicle';
 import { DOOR_IDS, TIRE_IDS } from '@/types/vehicle';
@@ -15,7 +15,7 @@ interface AlertDefinition {
   active: (s: VehicleSimState) => boolean;
 }
 
-const TIRE_LABEL = { frontLeft: 'dianteiro esquerdo', frontRight: 'dianteiro direito', rearLeft: 'traseiro esquerdo', rearRight: 'traseiro direito' } as const;
+const TIRE_LABEL = { frontLeft: 'front left', frontRight: 'front right', rearLeft: 'rear left', rearRight: 'rear right' } as const;
 
 const moving = (s: VehicleSimState) => Math.abs(s.drive.speedMps) > 0.8;
 
@@ -23,148 +23,148 @@ export const ALERT_CATALOG: readonly AlertDefinition[] = [
   {
     code: 'COL_collision',
     severity: 'critical',
-    title: 'Colisão detectada',
-    message: () => 'Verifique o veículo e os ocupantes. Pisca-alerta acionado.',
+    title: 'Collision detected',
+    message: () => 'Check the vehicle and occupants. Hazard lights on.',
     active: (s) => s.world.collision,
   },
   {
     code: 'AEB_braking',
     severity: 'critical',
-    title: 'Frenagem de emergência',
-    message: () => 'Frenagem automática aplicada.',
+    title: 'Emergency braking',
+    message: () => 'Automatic braking applied.',
     active: (s) => s.autopilot.aebActive,
   },
   {
     code: 'FCW_warning',
     severity: 'critical',
-    title: 'Alerta de colisão frontal',
-    message: (s) => `Tempo até colisão ${s.autopilot.timeToCollisionS?.toFixed(1) ?? '—'} s.`,
+    title: 'Forward collision warning',
+    message: (s) => `Time to collision ${s.autopilot.timeToCollisionS?.toFixed(1) ?? '—'} s.`,
     active: (s) => s.autopilot.fcwActive && !s.autopilot.aebActive,
   },
   {
     code: 'AP_hands_escalated',
     severity: 'critical',
-    title: 'Assuma o volante imediatamente',
-    message: () => 'O Autosteer será desativado.',
+    title: 'Take over immediately',
+    message: () => 'Autosteer will disengage.',
     active: (s) => s.autopilot.mode === 'autosteer' && s.autopilot.nagLevel === 2,
   },
   {
     code: 'AP_hands_on',
     severity: 'warning',
-    title: 'Aplique leve força ao volante',
-    message: () => 'Mãos não detectadas.',
+    title: 'Apply slight turning force to the wheel',
+    message: () => 'Hands not detected.',
     active: (s) => s.autopilot.mode === 'autosteer' && s.autopilot.nagLevel === 1,
   },
   {
     code: 'TPMS_critical',
     severity: 'critical',
-    title: 'Pneu com perda severa de pressão',
+    title: 'Severe tire pressure loss',
     message: (s) => {
       const t = TIRE_IDS.find((id) => s.tires[id].pressurePsi < TPMS_CRITICAL_PSI);
-      return t ? `Pneu ${TIRE_LABEL[t]}: ${s.tires[t].pressurePsi.toFixed(0)} psi. Pare em local seguro.` : '';
+      return t ? `${TIRE_LABEL[t][0].toUpperCase()}${TIRE_LABEL[t].slice(1)} tire: ${s.tires[t].pressurePsi.toFixed(0)} psi. Pull over safely.` : '';
     },
     active: (s) => TIRE_IDS.some((id) => s.tires[id].pressurePsi < TPMS_CRITICAL_PSI),
   },
   {
     code: 'TPMS_low',
     severity: 'warning',
-    title: 'Pressão dos pneus baixa',
+    title: 'Low tire pressure',
     message: (s) => {
       const t = TIRE_IDS.find((id) => s.tires[id].pressurePsi < TPMS_WARNING_PSI);
-      return t ? `Pneu ${TIRE_LABEL[t]}: ${s.tires[t].pressurePsi.toFixed(0)} psi.` : '';
+      return t ? `${TIRE_LABEL[t][0].toUpperCase()}${TIRE_LABEL[t].slice(1)} tire: ${s.tires[t].pressurePsi.toFixed(0)} psi.` : '';
     },
     active: (s) => TIRE_IDS.some((id) => s.tires[id].pressurePsi < TPMS_WARNING_PSI && s.tires[id].pressurePsi >= TPMS_CRITICAL_PSI),
   },
   {
     code: 'BMS_critical',
     severity: 'critical',
-    title: 'Bateria muito baixa',
-    message: (s) => `${s.battery.socPercent.toFixed(0)}% — carregue agora. Potência reduzida.`,
+    title: 'Battery critically low',
+    message: (s) => `${s.battery.socPercent.toFixed(0)}% — charge now. Power reduced.`,
     active: (s) => s.battery.socPercent < 5,
   },
   {
     code: 'BMS_low',
     severity: 'warning',
-    title: 'Bateria baixa',
-    message: (s) => `${s.battery.socPercent.toFixed(0)}% restante. Procure um carregador.`,
+    title: 'Low battery',
+    message: (s) => `${s.battery.socPercent.toFixed(0)}% remaining. Find a charger.`,
     active: (s) => s.battery.socPercent >= 5 && s.battery.socPercent < 15,
   },
   {
     code: 'DOOR_open_driving',
     severity: 'warning',
-    title: 'Porta aberta',
-    message: () => 'Feche todas as portas antes de continuar.',
+    title: 'Door open',
+    message: () => 'Close all doors before continuing.',
     active: (s) => moving(s) && [...DOOR_IDS, 'frunk' as const, 'trunk' as const].some((id) => s.body.closures[id].position > 0.02),
   },
   {
     code: 'BELT_driver',
     severity: 'warning',
-    title: 'Cinto do motorista desafivelado',
-    message: () => 'Afivele o cinto de segurança.',
+    title: 'Driver seat belt unfastened',
+    message: () => 'Fasten your seat belt.',
     active: (s) => moving(s) && !s.body.driverSeatbelt,
   },
   {
     code: 'LDW_departure',
     severity: 'warning',
-    title: 'Saída de faixa',
-    message: (s) => (s.autopilot.laneDeparture === 'left' ? 'Veículo cruzando a faixa à esquerda.' : 'Veículo cruzando a faixa à direita.'),
+    title: 'Lane departure',
+    message: (s) => (s.autopilot.laneDeparture === 'left' ? 'Vehicle crossing the lane line on the left.' : 'Vehicle crossing the lane line on the right.'),
     active: (s) => s.autopilot.laneDeparture !== 'none',
   },
   {
     code: 'ROAD_off',
     severity: 'warning',
-    title: 'Fora da pista',
-    message: () => 'Retorne à pista com cuidado.',
+    title: 'Off the road',
+    message: () => 'Return to the road carefully.',
     active: (s) => s.world.offRoad && moving(s),
   },
   {
     code: 'REGEN_limited',
     severity: 'info',
-    title: 'Frenagem regenerativa limitada',
+    title: 'Regenerative braking limited',
     message: (s) =>
-      s.battery.socPercent > 90 ? 'Bateria quase cheia.' : `Bateria fria (${s.battery.packTempC.toFixed(0)} °C).`,
+      s.battery.socPercent > 90 ? 'Battery nearly full.' : `Cold battery (${s.battery.packTempC.toFixed(0)} °C).`,
     active: (s) => s.drive.regenLimited && s.drive.gear !== 'P',
   },
   {
     code: 'BMS_heating',
     severity: 'info',
-    title: 'Aquecendo a bateria',
-    message: () => 'Desempenho e regeneração podem estar reduzidos.',
+    title: 'Heating the battery',
+    message: () => 'Performance and regeneration may be reduced.',
     active: (s) => s.battery.thermalMode === 'heating',
   },
   {
     code: 'OBSTACLE_accel',
     severity: 'info',
-    title: 'Aceleração reduzida',
-    message: () => 'Obstáculo detectado muito próximo.',
+    title: 'Acceleration reduced',
+    message: () => 'Obstacle detected very close.',
     active: (s) => s.drive.obstacleAccelLimited,
   },
   {
     code: 'SPD_exceeded',
     severity: 'info',
-    title: 'Acima do limite de velocidade',
-    message: (s) => `Limite ${s.world.speedLimitKph} km/h · atual ${mpsToKph(Math.abs(s.drive.speedMps)).toFixed(0)} km/h.`,
+    title: 'Above the speed limit',
+    message: (s) => `Limit ${s.world.speedLimitKph} km/h · current ${mpsToKph(Math.abs(s.drive.speedMps)).toFixed(0)} km/h.`,
     active: (s) => s.autopilot.speedLimitExceeded,
   },
   {
     code: 'COP_active',
     severity: 'info',
-    title: 'Proteção contra superaquecimento ativa',
-    message: (s) => `Cabine em ${s.climate.cabinTempC.toFixed(0)} °C.`,
+    title: 'Cabin overheat protection active',
+    message: (s) => `Cabin at ${s.climate.cabinTempC.toFixed(0)} °C.`,
     active: (s) => s.climate.overheatProtectionActive,
   },
   {
     code: 'CHG_cable_locked',
     severity: 'info',
-    title: 'Cabo de carregamento conectado',
-    message: () => 'Desconecte o cabo para dirigir.',
+    title: 'Charge cable connected',
+    message: () => 'Unplug the cable to drive.',
     active: (s) => s.charging.cable !== null && s.drive.gear === 'P' && s.charging.status === 'complete',
   },
 ];
 
 const SEVERITY_ORDER: Record<AlertSeverity, number> = { critical: 0, warning: 1, info: 2 };
 
-/** Avalia o catálogo, preservando o instante em que cada alerta surgiu. */
+/** Evaluates the catalog, preserving when each alert was first raised. */
 export function evaluateAlerts(state: VehicleSimState): VehicleAlert[] {
   const prev = new Map(state.alerts.map((a) => [a.code, a]));
   const next: VehicleAlert[] = [];
@@ -182,7 +182,7 @@ export function evaluateAlerts(state: VehicleSimState): VehicleAlert[] {
   return next;
 }
 
-/** Acrescenta (ou renova) uma notificação efêmera. */
+/** Adds (or refreshes) an ephemeral notification. */
 export function pushNotification(state: VehicleSimState, req: NoticeRequest): VehicleSimState {
   const duration = req.durationS ?? 4.5;
   const existing = state.notifications.find((n) => n.code === req.code);

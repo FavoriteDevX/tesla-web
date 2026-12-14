@@ -1,4 +1,4 @@
-// Alertas no painel esquerdo: alerta crítico ativo + notificações efêmeras.
+// Alerts in the left panel: active critical alert + ephemeral notifications.
 
 import { AlertTriangle, Info, OctagonAlert, X } from 'lucide-react';
 import { useCarStore } from '@/store/carStore';
@@ -34,7 +34,7 @@ export function AlertStack({ className = '' }: { className?: string }) {
               <div className="text-sm font-semibold">{n.title}</div>
               <div className="truncate text-xs text-ui-muted">{n.message}</div>
             </div>
-            <button type="button" aria-label="Dispensar" className="flex h-11 w-11 shrink-0 items-center justify-center text-ui-muted" onClick={() => dismiss(n.id)}>
+            <button type="button" aria-label="Dismiss" className="flex h-11 w-11 shrink-0 items-center justify-center text-ui-muted" onClick={() => dismiss(n.id)}>
               <X size={16} />
             </button>
           </div>

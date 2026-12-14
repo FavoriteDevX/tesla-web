@@ -1,4 +1,4 @@
-// Seleciona o modelo do veículo: procedural (padrão) ou GLB, com fallback automático.
+// Selects the vehicle model: procedural (default) or GLB, with automatic fallback.
 
 import { Component, Suspense, type ReactNode } from 'react';
 import { VEHICLE_MODEL } from '@/config/vehicleModel';
@@ -11,7 +11,7 @@ class ModelBoundary extends Component<{ fallback: ReactNode; children: ReactNode
     return { failed: true };
   }
   componentDidCatch(error: unknown) {
-    console.warn('[VehicleModel] GLB indisponível, usando modelo procedural.', error);
+    console.warn('[VehicleModel] GLB unavailable, using the procedural model.', error);
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;

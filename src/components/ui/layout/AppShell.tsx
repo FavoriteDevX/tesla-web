@@ -1,4 +1,4 @@
-// Layout V12: painel esquerdo 35% (veículo) | painel direito 65% (mapa e apps) + dock fixo.
+// V12 layout: left panel 35% (vehicle) | right panel 65% (map and apps) + fixed dock.
 
 import { useEffect } from 'react';
 import { useCarStore } from '@/store/carStore';

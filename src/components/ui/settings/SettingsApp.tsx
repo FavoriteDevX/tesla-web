@@ -1,4 +1,4 @@
-// Configurações: lista de abas à esquerda e conteúdo à direita (estilo V12).
+// Settings: tab list on the left and content on the right (V12 style).
 
 import { BatteryCharging, Car, Download, Gauge, Monitor, Route, ShieldCheck, Wrench } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -10,15 +10,15 @@ import { SoftwareTab } from './SoftwareTab';
 import { TelemetryPanel } from './TelemetryPanel';
 
 const TABS: [SettingsTab, string, ReactNode][] = [
-  ['controls', 'Controles', <Car key="c" size={20} />],
-  ['pedals', 'Pedais e Direção', <Gauge key="p" size={20} />],
-  ['charging', 'Carregamento', <BatteryCharging key="b" size={20} />],
+  ['controls', 'Controls', <Car key="c" size={20} />],
+  ['pedals', 'Pedals & Steering', <Gauge key="p" size={20} />],
+  ['charging', 'Charging', <BatteryCharging key="b" size={20} />],
   ['autopilot', 'Autopilot', <SteeringWheelIcon key="a" size={20} />],
-  ['display', 'Tela', <Monitor key="d" size={20} />],
-  ['safety', 'Segurança', <ShieldCheck key="s" size={20} />],
-  ['trips', 'Viagens', <Route key="t" size={20} />],
+  ['display', 'Display', <Monitor key="d" size={20} />],
+  ['safety', 'Safety', <ShieldCheck key="s" size={20} />],
+  ['trips', 'Trips', <Route key="t" size={20} />],
   ['software', 'Software', <Download key="w" size={20} />],
-  ['service', 'Serviço', <Wrench key="v" size={20} />],
+  ['service', 'Service', <Wrench key="v" size={20} />],
 ];
 
 function Content({ tab }: { tab: SettingsTab }) {
@@ -49,9 +49,9 @@ export function SettingsApp() {
   const set = useUiStore((s) => s.set);
   const label = TABS.find(([t]) => t === tab)?.[1] ?? '';
   return (
-    <AppWindow title="Configurações" size="full">
+    <AppWindow title="Settings" size="full">
       <div className="flex h-full">
-        <nav className="no-scrollbar w-56 shrink-0 overflow-y-auto border-r border-ui-border p-2" aria-label="Seções">
+        <nav className="no-scrollbar w-56 shrink-0 overflow-y-auto border-r border-ui-border p-2" aria-label="Sections">
           {TABS.map(([t, name, icon]) => (
             <button
               key={t}

@@ -1,5 +1,5 @@
-// App Carregadores: próximos carregadores rápidos na rota, com distância, tempo, bateria
-// na chegada e vagas; navegar ou conectar quando estacionado no local.
+// Chargers app: upcoming fast chargers on the route with distance, time, arrival battery
+// and stalls; navigate, or plug in when parked at the site.
 
 import { Navigation2, PlugZap, Zap } from 'lucide-react';
 import { useMemo } from 'react';
@@ -22,7 +22,7 @@ export function ChargersApp() {
     [egoS, soc, aux],
   );
   return (
-    <AppWindow title="Carregadores rápidos">
+    <AppWindow title="Fast chargers">
       <div className="no-scrollbar h-full overflow-y-auto p-3">
         {list.map(({ c, r }) => {
           const here = Math.abs(r.remainingM) < 300;
@@ -34,17 +34,17 @@ export function ChargersApp() {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{c.name}</div>
                 <div className="tabular text-xs text-ui-muted">
-                  {here ? 'Você está aqui' : `${formatDistance(r.remainingM, units)} · ${formatDuration(r.etaS)}`} · {Math.max(1, (c.stalls ?? 8) - 3)}/{c.stalls} vagas livres
+                  {here ? 'You are here' : `${formatDistance(r.remainingM, units)} · ${formatDuration(r.etaS)}`} · {Math.max(1, (c.stalls ?? 8) - 3)}/{c.stalls} stalls free
                 </div>
               </div>
               <div className={`tabular w-16 text-right text-sm font-semibold ${r.arrivalSocPercent < 10 ? 'text-ui-alert' : ''}`}>{Math.max(0, Math.round(r.arrivalSocPercent))}%</div>
               {here && gear === 'P' && !cable ? (
                 <button type="button" onClick={() => plug('supercharger')} className="flex h-11 items-center gap-2 rounded-xl bg-ui-green px-4 text-sm font-semibold text-black">
-                  <PlugZap size={16} /> Conectar
+                  <PlugZap size={16} /> Plug in
                 </button>
               ) : (
                 <button type="button" onClick={() => setDestination(c)} disabled={r.passed} className="flex h-11 items-center gap-2 rounded-xl bg-ui-accent px-4 text-sm font-semibold text-white disabled:opacity-40">
-                  <Navigation2 size={16} /> Navegar
+                  <Navigation2 size={16} /> Navigate
                 </button>
               )}
             </div>

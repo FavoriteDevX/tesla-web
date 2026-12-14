@@ -1,6 +1,6 @@
-// Bateria: OCV × SoC por célula (química NCA/NMC típica), resistência interna, corrente,
-// térmica do pack (I²R, troca com o ambiente, aquecimento/resfriamento ativos),
-// limites de potência e estimativas de autonomia.
+// Battery: per-cell OCV × SoC (typical NCA/NMC chemistry), internal resistance, current,
+// pack thermal model (I²R, heat exchange with ambient, active heating/cooling),
+// power limits and range estimates.
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import type { BatteryState } from '@/types/vehicle';
@@ -30,7 +30,7 @@ export function packOpenCircuitVoltage(socPercent: number): number {
 }
 
 /**
- * Corrente do pack para uma potência nos terminais P (W, + descarga):
+ * Pack current for a terminal power P (W, + discharge):
  * P = (OCV − I·R)·I  →  I = (OCV − √(OCV² − 4RP)) / 2R.
  */
 export function solvePackCurrent(powerW: number, ocv: number, resistance = SPEC.packResistanceOhm): number {
@@ -39,14 +39,14 @@ export function solvePackCurrent(powerW: number, ocv: number, resistance = SPEC.
   return (ocv - Math.sqrt(disc)) / (2 * resistance);
 }
 
-/** Potência máxima de regeneração aceita (kW): cai com SoC alto e bateria fria. */
+/** Maximum accepted regen power (kW): drops with high SoC and a cold battery. */
 export function regenLimitKw(socPercent: number, packTempC: number): number {
   const socFactor = socPercent <= 90 ? 1 : clamp(1 - ((socPercent - 90) / 10) * 0.9, 0.05, 1);
   const tempFactor = clamp(0.15 + 0.85 * smoothstep(0, 22, packTempC), 0.15, 1);
   return SPEC.maxRegenPowerKw * socFactor * tempFactor;
 }
 
-/** Potência máxima de descarga (kW): cai com SoC muito baixo e frio intenso. */
+/** Maximum discharge power (kW): drops with very low SoC and severe cold. */
 export function dischargeLimitKw(socPercent: number, packTempC: number, energyKwh: number): number {
   if (energyKwh <= 0.05) return 0;
   const socFactor = socPercent >= 10 ? 1 : clamp(0.15 + (socPercent / 10) * 0.85, 0.15, 1);
@@ -55,22 +55,22 @@ export function dischargeLimitKw(socPercent: number, packTempC: number, energyKw
 }
 
 export interface BatteryStepInput {
-  /** Potência do trem de força (W, + descarga). */
+  /** Powertrain power (W, + discharge). */
   drivetrainW: number;
-  /** Cargas auxiliares (W). */
+  /** Auxiliary loads (W). */
   auxW: number;
-  /** Potência entregue pelo carregador ao pack (W, ≥ 0). */
+  /** Power delivered by the charger to the pack (W, ≥ 0). */
   chargeInW: number;
   outsideTempC: number;
   speedMps: number;
-  /** Distância percorrida no passo (m, ≥ 0). */
+  /** Distance travelled in the step (m, ≥ 0). */
   distanceM: number;
   isDcFastCharging: boolean;
   isDriving: boolean;
 }
 
 export function stepBattery(prev: BatteryState, inp: BatteryStepInput, dt: number): BatteryState {
-  // Gestão térmica ativa.
+  // Active thermal management.
   let thermalMode: BatteryState['thermalMode'] = 'idle';
   let thermalW = 0;
   const t = prev.packTempC;
@@ -86,12 +86,12 @@ export function stepBattery(prev: BatteryState, inp: BatteryStepInput, dt: numbe
   const ocv = packOpenCircuitVoltage(prev.socPercent);
   const current = solvePackCurrent(terminalW, ocv);
   const voltage = ocv - current * SPEC.packResistanceOhm;
-  // Energia química: inclui perdas I²R.
+  // Chemical energy: includes I²R losses.
   const chemicalW = ocv * current;
   const energyKwh = clamp(prev.energyKwh - (chemicalW * dt) / 3.6e6, 0, prev.usableCapacityKwh);
   const socPercent = (energyKwh / prev.usableCapacityKwh) * 100;
 
-  // Térmica: geração I²R + aquecedor − resfriamento − troca com o ambiente (convecção ∝ velocidade).
+  // Thermal: I²R generation + heater − cooling − exchange with ambient (convection ∝ speed).
   const joule = current * current * SPEC.packResistanceOhm;
   const ua = SPEC.packCoolingUaWK * (1 + Math.abs(inp.speedMps) / 25);
   const heatW =
@@ -101,7 +101,7 @@ export function stepBattery(prev: BatteryState, inp: BatteryStepInput, dt: numbe
     ua * (t - inp.outsideTempC);
   const packTempC = t + (heatW * dt) / SPEC.packThermalMassJK;
 
-  // Consumo: instantâneo e média móvel ponderada por distância (janela ≈ 15 km).
+  // Consumption: instantaneous and distance-weighted moving average (≈ 15 km window).
   const driveWhKm = inp.speedMps > 0.5 || inp.speedMps < -0.5 ? (inp.drivetrainW + inp.auxW) / Math.abs(inp.speedMps) / 3.6 : 0;
   const alpha = clamp(inp.distanceM / 15000, 0, 1);
   const avg = inp.distanceM > 0 ? prev.avgConsumptionWhKm + (clamp(driveWhKm, -400, 1200) - prev.avgConsumptionWhKm) * alpha : prev.avgConsumptionWhKm;

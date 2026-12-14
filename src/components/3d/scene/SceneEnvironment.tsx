@@ -1,5 +1,5 @@
-// Iluminação e ambiente: mapa de ambiente procedural (Lightformers, sem HDR externo),
-// sol direcional pela elevação solar, hemisférica e neblina na cena de direção.
+// Lighting and environment: procedural environment map (Lightformers, no external HDR),
+// directional sun from solar elevation, hemisphere light and fog in the driving scene.
 
 import { Environment, Lightformer } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
@@ -18,7 +18,7 @@ export function SceneEnvironment({ theme, parked }: { theme: SceneTheme; parked:
     scene.fog = parked ? null : new THREE.Fog(theme.fog, 70, 430);
   }, [scene, theme, parked]);
 
-  // A visualização precisa continuar legível à noite: piso mínimo de luz.
+  // The visualization must stay readable at night: minimum light floor.
   const light = 0.35 + 0.65 * ambient;
   const el = THREE.MathUtils.degToRad(Math.max(sunEl, 25));
   return (

@@ -1,5 +1,5 @@
-// Painel esquerdo (35%): visualização 3D com indicadores sobrepostos, seletor de marchas na
-// borda, alertas e (opcional) controles virtuais de direção.
+// Left panel (35%): 3D visualization with overlaid indicators, edge gear selector,
+// alerts and (optional) virtual driving controls.
 
 import { CarScene } from '@/components/3d/scene/CarScene';
 import { VirtualDrivingControls } from '@/components/controls/VirtualDrivingControls';
@@ -11,7 +11,7 @@ import { StatusCluster } from './StatusCluster';
 export function LeftPanel() {
   const showControls = useUiStore((s) => s.showVirtualControls);
   return (
-    <section className="relative h-full overflow-hidden" style={{ background: 'var(--left-bg)' }} aria-label="Visualização do veículo">
+    <section className="relative h-full overflow-hidden" style={{ background: 'var(--left-bg)' }} aria-label="Vehicle visualization">
       <CarScene />
       <StatusCluster />
       <GearSelector />

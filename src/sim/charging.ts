@@ -1,11 +1,11 @@
-// Carregamento: máquina de estados (conexão → handshake → carga → completo),
-// curva DC dependente de SoC/temperatura, AC limitado por corrente, LED da porta.
+// Charging: state machine (connection → handshake → charging → complete),
+// SoC/temperature-dependent DC curve, current-limited AC, charge port LED.
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import type { ChargePortLed, ChargerType, ChargingState } from '@/types/vehicle';
 import { clamp, interpolateTable, smoothstep } from './math';
 
-/** Curva típica de carregador DC de 250 kW para um pack de 75 kWh (kW × SoC%). */
+/** Typical 250 kW DC charger curve for a 75 kWh pack (kW × SoC%). */
 const DC_CURVE: readonly (readonly [number, number])[] = [
   [0, 170],
   [5, 250],
@@ -44,10 +44,10 @@ export function chargerMaxCurrentA(type: ChargerType): number {
   return type === 'destination' ? SPEC.onboardChargerMaxA : type === 'mobile' ? 32 : 0;
 }
 
-/** Potência que o carregador consegue entregar agora (kW, lado da rede). */
+/** Power the charger can deliver right now (kW, grid side). */
 export function chargePowerKw(type: ChargerType, socPercent: number, packTempC: number, acCurrentLimitA: number): number {
   if (type === 'supercharger') {
-    // Bateria fria aceita bem menos potência: pré-condicionamento importa.
+    // A cold battery accepts much less power: preconditioning matters.
     const tempFactor = clamp(0.3 + 0.7 * smoothstep(10, 32, packTempC), 0.3, 1);
     return interpolateTable(DC_CURVE, socPercent) * tempFactor;
   }
@@ -59,7 +59,7 @@ export function chargeEfficiency(type: ChargerType): number {
   return type === 'supercharger' ? SPEC.dcChargeEfficiency : SPEC.acChargeEfficiency;
 }
 
-/** Minutos para ir de `soc` até `limit` integrando a curva em passos de 1%. */
+/** Minutes from `soc` to `limit`, integrating the curve in 1% steps. */
 export function minutesToLimit(type: ChargerType, soc: number, limit: number, packTempC: number, acCurrentLimitA: number, auxKw: number): number {
   if (soc >= limit) return 0;
   const kwhPerPercent = SPEC.usableCapacityKwh / 100;
@@ -84,7 +84,7 @@ export interface ChargingStepInput {
 
 export interface ChargingStepOutput {
   charging: ChargingState;
-  /** Potência entregue ao pack (W). */
+  /** Power delivered to the pack (W). */
   chargeInW: number;
   closePort: boolean;
 }
@@ -123,7 +123,7 @@ export function stepCharging(prev: ChargingState, inp: ChargingStepInput, dt: nu
   }
 
   if (c.status === 'charging' && inp.socPercent >= c.limitPercent) c.status = 'complete';
-  // Retoma automaticamente se o SoC cair 2% abaixo do limite (manutenção de carga).
+  // Resumes automatically if SoC drops 2% below the limit (charge maintenance).
   if (c.status === 'complete' && inp.socPercent < c.limitPercent - 2) c.status = 'charging';
 
   if (c.status === 'charging') {
@@ -148,7 +148,7 @@ export function stepCharging(prev: ChargingState, inp: ChargingStepInput, dt: nu
     c.minutesToLimit = 0;
   }
 
-  // O cabo fica travado durante a carga ou com o carro trancado.
+  // The cable stays latched while charging or with the car locked.
   c.cableLatched = c.status === 'charging' || c.status === 'connecting' || inp.locked;
   c.portLed = portLedFor(c.status);
   return { charging: c, chargeInW, closePort };

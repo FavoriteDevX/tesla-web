@@ -1,5 +1,5 @@
-// Carro procedural completo: carroceria loftada, portas/frunk/porta-malas articulados e
-// clicáveis, rodas com esterço de Ackermann, interior, espelhos, limpadores, porta de carga.
+// Complete procedural car: lofted body, articulated and clickable doors/frunk/trunk,
+// wheels with Ackermann steering, interior, mirrors, wipers, charge port.
 
 import { useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
@@ -82,7 +82,7 @@ function openTransform(id: ClosureId, position: number, group: THREE.Group): voi
 
 function clickHandler(id: ClosureId) {
   return (e: ThreeEvent<MouseEvent>) => {
-    // Ignora "cliques" que na verdade foram arrastos da câmera orbital.
+    // Ignore "clicks" that were actually orbit-camera drags.
     if (e.delta > 6) return;
     e.stopPropagation();
     useCarStore.getState().toggleClosure(id);
@@ -116,9 +116,9 @@ function Panel({ children, layout, interactive }: { children: ReactNode; layout:
 }
 
 export interface ProceduralCarProps {
-  /** Habilita cliques em portas/frunk/porta-malas (modo estacionado). */
+  /** Enables clicks on doors/frunk/trunk (parked mode). */
   interactive?: boolean;
-  /** Exibe o interior (desligado na cena de direção distante por desempenho). */
+  /** Shows the interior (disabled in the distant driving scene for performance). */
   showInterior?: boolean;
 }
 
@@ -174,7 +174,7 @@ export function ProceduralCar({ interactive = true, showInterior = true }: Proce
 
   return (
     <group name="procedural-car">
-      {/* Carroceria fixa: pintura por fora, acabamento escuro por dentro. */}
+      {/* Fixed body: paint outside, dark finish inside. */}
       <mesh geometry={geometries.body} material={paint} castShadow />
       <mesh geometry={geometries.body} material={MATERIALS.interiorShell} />
       <mesh geometry={geometries.glass} material={MATERIALS.glass} />
@@ -187,7 +187,7 @@ export function ProceduralCar({ interactive = true, showInterior = true }: Proce
         </Panel>
       ))}
 
-      {/* Assoalho / proteção inferior. */}
+      {/* Floor / underbody shield. */}
       <mesh position={[0, 0.2, uToZ(2.4)]} material={MATERIALS.underbody}>
         <boxGeometry args={[1.62, 0.08, 3.9]} />
       </mesh>
@@ -197,7 +197,7 @@ export function ProceduralCar({ interactive = true, showInterior = true }: Proce
       <Wheel ref={wheelRL} side={-1} position={[-tx, r, zr]} />
       <Wheel ref={wheelRR} side={1} position={[tx, r, zr]} />
 
-      {/* Espelhos retrovisores (recolhem ao travar). */}
+      {/* Side mirrors (fold when locking). */}
       {([-1, 1] as const).map((side) => (
         <group key={side} ref={side === -1 ? mirrorL : mirrorR} position={[side * mirrorPos.x, mirrorPos.y, mirrorPos.z]}>
           <mesh position={[side * 0.11, 0.035, 0.01]} scale={[0.1, 0.058, 0.055]} material={paint}>
@@ -212,7 +212,7 @@ export function ProceduralCar({ interactive = true, showInterior = true }: Proce
         </group>
       ))}
 
-      {/* Limpadores: o plano local XY segue o para-brisa (~30° da horizontal). */}
+      {/* Wipers: the local XY plane follows the windshield (~30° from horizontal). */}
       <group position={[0, wiperBase.y, wiperBase.z]} rotation={[Math.PI / 3, 0, 0]}>
         <group ref={wiperA} position={[0.55, 0, -0.012]}>
           <mesh position={[-0.33, 0, 0]} material={MATERIALS.wiper}>

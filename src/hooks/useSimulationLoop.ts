@@ -1,5 +1,5 @@
-// Loop de simulação: requestAnimationFrame com passo fixo de 120 Hz (acumulador),
-// um único commit no Zustand por quadro e catch-up grosseiro quando a aba volta.
+// Simulation loop: requestAnimationFrame with a fixed 120 Hz step (accumulator),
+// a single Zustand commit per frame and coarse catch-up when the tab comes back.
 
 import { useEffect } from 'react';
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
@@ -41,8 +41,8 @@ export function useSimulationLoop(): void {
       const parked = store.drive.gear === 'P' && Math.abs(store.drive.speedMps) < 0.01;
 
       if (elapsed > 0.5 && parked) {
-        // Aba voltou do segundo plano: estacionado, simula o tempo perdido em passos de 1 s
-        // (carregamento, clima, TPMS continuam evoluindo).
+        // Tab back from the background: parked, simulate the lost time in 1 s steps
+        // (charging, climate and TPMS keep evolving).
         const lost = Math.min(elapsed, MAX_CATCH_UP_S);
         store.tick(readDriverInput(store.simTimeS), CATCH_UP_STEP, Math.floor(lost / CATCH_UP_STEP));
         acc = 0;
@@ -58,7 +58,7 @@ export function useSimulationLoop(): void {
       raf = requestAnimationFrame(frame);
     };
 
-    // Catch-up de inicialização: carregamento enquanto o app estava fechado.
+    // Startup catch-up: charging while the app was closed.
     const s = useCarStore.getState();
     const offline = (Date.now() - s.lastWallClockMs) / 1000;
     if (s.charging.cable !== null && offline > 2) {

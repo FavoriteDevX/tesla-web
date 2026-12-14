@@ -1,6 +1,6 @@
-// Estilo de mapa próprio (escuro/claro) sobre tiles vetoriais OpenFreeMap (esquema
-// OpenMapTiles) + camadas do simulador (rodovia simulada, rota, POIs). Se os tiles não
-// carregarem, `offline` = true monta só o fundo e as camadas do simulador.
+// Custom map style (dark/light) over OpenFreeMap vector tiles (OpenMapTiles schema)
+// + simulator layers (simulated highway, route, POIs). If the tiles fail to load,
+// `offline` = true builds only the background and the simulator layers.
 
 import type { StyleSpecification, LayerSpecification } from 'maplibre-gl';
 
@@ -94,7 +94,7 @@ function basemapLayers(p: Palette): LayerSpecification[] {
       source: 'basemap',
       'source-layer': 'transportation_name',
       minzoom: 13,
-      layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:pt'], ['get', 'name']], 'text-font': FONT, 'text-size': 11 },
+      layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': FONT, 'text-size': 11 },
       paint: { 'text-color': p.label, 'text-halo-color': p.labelHalo, 'text-halo-width': 1.4 },
     },
     {
@@ -104,7 +104,7 @@ function basemapLayers(p: Palette): LayerSpecification[] {
       'source-layer': 'place',
       filter: ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb']]],
       layout: {
-        'text-field': ['coalesce', ['get', 'name:pt'], ['get', 'name']],
+        'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']],
         'text-font': FONT,
         'text-size': ['match', ['get', 'class'], 'city', 15, 'town', 13, 11],
       },

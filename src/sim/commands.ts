@@ -1,5 +1,5 @@
-// Regras de comando (o que o motorista/UI pode pedir e quando o carro aceita).
-// Cada comando é puro: recebe o estado e devolve o novo estado (com notificação se recusado).
+// Command rules (what the driver/UI can request and when the car accepts it).
+// Every command is pure: takes the state and returns the new state (with a notice if refused).
 
 import { VEHICLE_SPEC as SPEC } from '@/config/vehicleSpec';
 import {
@@ -33,7 +33,7 @@ function reject(state: VehicleSimState, req: NoticeRequest): VehicleSimState {
 
 export const anyDoorOpen = (s: VehicleSimState): boolean => DOOR_IDS.some((id) => s.body.closures[id].position > 0.02 || s.body.closures[id].open);
 
-// ---------------------------------------------------------------- Marchas
+// ---------------------------------------------------------------- Gears
 
 export function shiftGear(state: VehicleSimState, target: Gear, brakeApplied: boolean): VehicleSimState {
   const { drive, charging } = state;
@@ -41,27 +41,27 @@ export function shiftGear(state: VehicleSimState, target: Gear, brakeApplied: bo
   const kph = mpsToKph(drive.speedMps);
 
   if (target !== 'P' && charging.cable !== null) {
-    return reject(state, notice('GEAR_cable', 'Cabo de carregamento conectado', 'Desconecte o cabo para sair de P.'));
+    return reject(state, notice('GEAR_cable', 'Charge cable connected', 'Unplug the cable to shift out of P.'));
   }
   if (target === 'P' && Math.abs(kph) > 3) {
-    return reject(state, notice('GEAR_park_speed', 'Não é possível engatar P', 'Pare o veículo antes de engatar P.'));
+    return reject(state, notice('GEAR_park_speed', 'Cannot shift into P', 'Stop the vehicle before shifting into P.'));
   }
   if (drive.gear === 'P' && target !== 'P' && state.settings.requireBrakeToShift && !brakeApplied) {
-    return reject(state, notice('GEAR_brake', 'Pressione o pedal do freio', 'Mantenha o freio pressionado para mudar de marcha.', 'info'));
+    return reject(state, notice('GEAR_brake', 'Press the brake pedal', 'Hold the brake to change gears.', 'info'));
   }
   if (target === 'R' && kph > 8) {
-    return reject(state, notice('GEAR_rev_speed', 'Ré indisponível', 'Reduza a velocidade para engatar a ré.'));
+    return reject(state, notice('GEAR_rev_speed', 'Reverse unavailable', 'Slow down to shift into reverse.'));
   }
   if (target === 'D' && kph < -8) {
-    return reject(state, notice('GEAR_fwd_speed', 'Drive indisponível', 'Reduza a velocidade para engatar D.'));
+    return reject(state, notice('GEAR_fwd_speed', 'Drive unavailable', 'Slow down to shift into D.'));
   }
 
   let next: VehicleSimState = { ...state, drive: { ...drive, gear: target } };
   if (state.autopilot.mode !== 'off') next = { ...next, autopilot: disengageAutopilot(state.autopilot, null).autopilot };
 
   if (drive.gear === 'P' && target !== 'P') {
-    // Início de viagem: zera viagem atual, farol "desligado" volta ao automático,
-    // porta de carga aberta (sem cabo) fecha sozinha.
+    // Start of a drive: reset the current trip, "off" headlights return to auto,
+    // an open charge port (no cable) closes by itself.
     next = {
       ...next,
       trip: { ...next.trip, currentDrive: { distanceKm: 0, energyKwh: 0, durationS: 0 } },
@@ -88,7 +88,7 @@ export function shiftGear(state: VehicleSimState, target: Gear, brakeApplied: bo
   return next;
 }
 
-/** Stalk para baixo: D (de P/R/N) ou, já em D, TACC (1×) / Autosteer (2×). */
+/** Stalk down: D (from P/R/N) or, already in D, TACC (1×) / Autosteer (2×). */
 export function stalkDown(state: VehicleSimState, brakeApplied: boolean): VehicleSimState {
   if (state.drive.gear !== 'D') return shiftGear(state, 'D', brakeApplied);
   const result = stalkDownInDrive(
@@ -109,11 +109,11 @@ export function stalkDown(state: VehicleSimState, brakeApplied: boolean): Vehicl
   return result.notice ? pushNotification(next, result.notice) : next;
 }
 
-/** Stalk para cima: desengata o Autopilot ou engata R. */
+/** Stalk up: disengages Autopilot or shifts into R. */
 export function stalkUp(state: VehicleSimState, brakeApplied: boolean): VehicleSimState {
   if (state.autopilot.mode !== 'off') {
     const r = disengageAutopilot(state.autopilot, null);
-    return pushNotification({ ...state, autopilot: r.autopilot }, notice('AP_off', 'Autopilot desengatado', 'Controle devolvido ao motorista.', 'info'));
+    return pushNotification({ ...state, autopilot: r.autopilot }, notice('AP_off', 'Autopilot disengaged', 'Control returned to the driver.', 'info'));
   }
   return shiftGear(state, 'R', brakeApplied);
 }
@@ -128,11 +128,11 @@ export function setFollowDistance(state: VehicleSimState, value: number): Vehicl
   return { ...state, autopilot: { ...state.autopilot, followDistance: clamp(Math.round(value), 1, 7) } };
 }
 
-// ---------------------------------------------------------------- Travas e fechamentos
+// ---------------------------------------------------------------- Locks and closures
 
 export function setLocked(state: VehicleSimState, locked: boolean): VehicleSimState {
   if (locked && anyDoorOpen(state)) {
-    return reject(state, notice('LOCK_door', 'Não foi possível travar', 'Há uma porta aberta.'));
+    return reject(state, notice('LOCK_door', 'Could not lock', 'A door is open.'));
   }
   return {
     ...state,
@@ -141,13 +141,13 @@ export function setLocked(state: VehicleSimState, locked: boolean): VehicleSimSt
 }
 
 const CLOSURE_LABEL: Record<ClosureId, string> = {
-  frontLeft: 'Porta dianteira esquerda',
-  frontRight: 'Porta dianteira direita',
-  rearLeft: 'Porta traseira esquerda',
-  rearRight: 'Porta traseira direita',
+  frontLeft: 'Front left door',
+  frontRight: 'Front right door',
+  rearLeft: 'Rear left door',
+  rearRight: 'Rear right door',
   frunk: 'Frunk',
-  trunk: 'Porta-malas',
-  chargePort: 'Porta de carregamento',
+  trunk: 'Trunk',
+  chargePort: 'Charge port',
 };
 
 export function setClosure(state: VehicleSimState, id: ClosureId, open: boolean): VehicleSimState {
@@ -158,26 +158,26 @@ export function setClosure(state: VehicleSimState, id: ClosureId, open: boolean)
 
   if (open) {
     if (state.body.locked && id !== 'chargePort') {
-      return reject(state, notice('CLOSURE_locked', 'Veículo travado', `Destrave para abrir: ${CLOSURE_LABEL[id]}.`, 'info'));
+      return reject(state, notice('CLOSURE_locked', 'Vehicle locked', `Unlock to open: ${CLOSURE_LABEL[id]}.`, 'info'));
     }
     if (!isDoor && state.drive.gear !== 'P') {
-      return reject(state, notice('CLOSURE_park', `${CLOSURE_LABEL[id]} indisponível`, 'Disponível apenas em P.'));
+      return reject(state, notice('CLOSURE_park', `${CLOSURE_LABEL[id]} unavailable`, 'Only available in P.'));
     }
     if (isDoor && kph > 5) {
-      return reject(state, notice('CLOSURE_speed', 'Porta não pode abrir', 'Pare o veículo para abrir as portas.'));
+      return reject(state, notice('CLOSURE_speed', 'Door cannot open', 'Stop the vehicle to open the doors.'));
     }
   } else if (id === 'chargePort' && state.charging.cable !== null) {
-    return reject(state, notice('CHG_port_cable', 'Cabo conectado', 'Desconecte o cabo para fechar a porta de carregamento.'));
+    return reject(state, notice('CHG_port_cable', 'Cable connected', 'Unplug the cable to close the charge port.'));
   }
 
   let next: VehicleSimState = {
     ...state,
     body: { ...state.body, closures: { ...state.body.closures, [id]: { ...c, open } } },
   };
-  // Auto-Park: porta do motorista aberta com o carro parado em marcha.
+  // Auto-Park: driver door opened with the car stopped in gear.
   if (open && id === 'frontLeft' && state.drive.gear !== 'P' && kph < 1) {
     next = { ...next, drive: { ...next.drive, gear: 'P' } };
-    next = pushNotification(next, notice('GEAR_autopark', 'Engatado em P', 'Porta do motorista aberta com o veículo parado.', 'info'));
+    next = pushNotification(next, notice('GEAR_autopark', 'Shifted into P', 'Driver door opened with the vehicle stopped.', 'info'));
   }
   if (!open && id === 'chargePort') next = { ...next, charging: { ...next.charging, portAutoCloseInS: null } };
   return next;
@@ -187,10 +187,10 @@ export function toggleClosure(state: VehicleSimState, id: ClosureId): VehicleSim
   return setClosure(state, id, !state.body.closures[id].open);
 }
 
-// ---------------------------------------------------------------- Carregamento
+// ---------------------------------------------------------------- Charging
 
 export function plugCharger(state: VehicleSimState, type: ChargerType): VehicleSimState {
-  if (state.drive.gear !== 'P') return reject(state, notice('CHG_park', 'Engate P para carregar', 'O cabo só pode ser conectado em P.'));
+  if (state.drive.gear !== 'P') return reject(state, notice('CHG_park', 'Shift into P to charge', 'The cable can only be connected in P.'));
   if (state.charging.cable !== null) return state;
   let next = state;
   if (!state.body.closures.chargePort.open) next = setClosure(next, 'chargePort', true);
@@ -212,7 +212,7 @@ export function plugCharger(state: VehicleSimState, type: ChargerType): VehicleS
 export function unplugCharger(state: VehicleSimState): VehicleSimState {
   if (state.charging.cable === null) return state;
   if (state.body.locked) {
-    return reject(state, notice('CHG_latched', 'Cabo travado', 'Destrave o veículo para liberar o cabo.', 'info'));
+    return reject(state, notice('CHG_latched', 'Cable latched', 'Unlock the vehicle to release the cable.', 'info'));
   }
   return {
     ...state,
@@ -236,7 +236,7 @@ export function setChargeCurrent(state: VehicleSimState, amps: number): VehicleS
   return { ...state, charging: { ...state.charging, acCurrentLimitA: clamp(Math.round(amps), 5, SPEC.onboardChargerMaxA) } };
 }
 
-// ---------------------------------------------------------------- Luzes / limpadores
+// ---------------------------------------------------------------- Lights / wipers
 
 export function setTurnSignal(state: VehicleSimState, signal: TurnSignal): VehicleSimState {
   const next = state.lights.turnSignal === signal ? 'off' : signal;
@@ -269,7 +269,7 @@ export function washWindshield(state: VehicleSimState): VehicleSimState {
   return { ...state, wipers: { ...state.wipers, washerRemainingS: 3.2 } };
 }
 
-// ---------------------------------------------------------------- Clima
+// ---------------------------------------------------------------- Climate
 
 export function setCabinTemp(state: VehicleSimState, side: 'driver' | 'passenger', tempC: number): VehicleSimState {
   const t = clampCabinSetpoint(tempC);
@@ -282,7 +282,7 @@ export function updateClimate(state: VehicleSimState, patch: Partial<VehicleSimS
   return { ...state, climate: { ...state.climate, ...patch } };
 }
 
-// ---------------------------------------------------------------- Configurações / ambiente / serviço
+// ---------------------------------------------------------------- Settings / environment / service
 
 export function updateSettings(state: VehicleSimState, patch: Partial<VehicleSettings>): VehicleSimState {
   return { ...state, settings: { ...state.settings, ...patch } };
@@ -324,7 +324,7 @@ export function setBatterySoc(state: VehicleSimState, socPercent: number): Vehic
 }
 
 export function setDriverPresent(state: VehicleSimState, present: boolean): VehicleSimState {
-  if (!present && state.drive.gear !== 'P') return reject(state, notice('DRV_leave', 'Engate P', 'Engate P antes de sair do veículo.'));
+  if (!present && state.drive.gear !== 'P') return reject(state, notice('DRV_leave', 'Shift into P', 'Shift into P before leaving the vehicle.'));
   return { ...state, body: { ...state.body, driverPresent: present } };
 }
 

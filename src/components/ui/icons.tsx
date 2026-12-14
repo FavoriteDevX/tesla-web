@@ -1,4 +1,4 @@
-// Ícones de indicadores (telltales) desenhados para o projeto — traço simples, 24×24.
+// Indicator (telltale) icons drawn for this project — simple stroke, 24×24.
 
 import type { SVGProps } from 'react';
 

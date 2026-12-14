@@ -1,5 +1,5 @@
-// Dock inferior fixo: carro (Controles), temperatura do motorista (arrastar), aquecimento
-// dos bancos, apps, gaveta, temperatura do passageiro e volume (arrastar).
+// Fixed bottom dock: car (Controls), driver temperature (drag), seat heaters,
+// apps, drawer, passenger temperature and volume (drag).
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Ellipsis, Joystick, Volume1, Volume2, VolumeX } from 'lucide-react';
@@ -11,7 +11,7 @@ import { CarTopIcon, SeatHeatIcon } from '../icons';
 
 const STEP_PX = 22;
 
-/** Valor ajustável por arrasto horizontal (e por toque nas setas). */
+/** Value adjustable by horizontal drag (and by tapping the arrows). */
 function useHorizontalDrag(onStep: (steps: number) => void) {
   const start = useRef<{ x: number; id: number; applied: number } | null>(null);
   const moved = useRef(false);
@@ -55,10 +55,10 @@ function TemperatureControl({ side }: { side: 'driver' | 'passenger' }) {
     if (!useCarStore.getState().climate.on) useCarStore.getState().updateClimate({ on: true });
   };
   const drag = useHorizontalDrag(change);
-  const label = !on ? 'Desl.' : temp <= CLIMATE_MIN_C ? 'LO' : temp >= CLIMATE_MAX_C ? 'HI' : units === 'imperial' ? `${Math.round((temp * 9) / 5 + 32)}°` : `${temp.toFixed(1)}°`;
+  const label = !on ? 'Off' : temp <= CLIMATE_MIN_C ? 'LO' : temp >= CLIMATE_MAX_C ? 'HI' : units === 'imperial' ? `${Math.round((temp * 9) / 5 + 32)}°` : `${temp.toFixed(1)}°`;
   return (
     <div className="flex items-center">
-      <button type="button" aria-label="Diminuir temperatura" onClick={() => change(-1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
+      <button type="button" aria-label="Decrease temperature" onClick={() => change(-1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
         <ChevronLeft size={22} />
       </button>
       <button
@@ -66,11 +66,11 @@ function TemperatureControl({ side }: { side: 'driver' | 'passenger' }) {
         {...drag.handlers}
         onClick={() => !drag.moved.current && toggleApp('climate')}
         className="ctl tabular flex h-12 min-w-16 items-center justify-center rounded-xl text-[22px] font-medium"
-        aria-label={`Temperatura ${side === 'driver' ? 'do motorista' : 'do passageiro'}: ${label}. Arraste para ajustar.`}
+        aria-label={`${side === 'driver' ? 'Driver' : 'Passenger'} temperature: ${label}. Drag to adjust.`}
       >
         {label}
       </button>
-      <button type="button" aria-label="Aumentar temperatura" onClick={() => change(1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
+      <button type="button" aria-label="Increase temperature" onClick={() => change(1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
         <ChevronRight size={22} />
       </button>
     </div>
@@ -82,12 +82,12 @@ function SeatHeaterButton({ seat }: { seat: 'driver' | 'passenger' }) {
   const update = useCarStore((s) => s.updateClimate);
   const cycle = () => {
     const c = useCarStore.getState().climate;
-    // Ciclo como no carro: desligado → 3 → 2 → 1 → desligado.
+    // Cycle like the car: off → 3 → 2 → 1 → off.
     const next = c.seatHeaters[seat] === 0 ? 3 : c.seatHeaters[seat] - 1;
     update({ seatHeaters: { ...c.seatHeaters, [seat]: next } });
   };
   return (
-    <button type="button" onClick={cycle} aria-label={`Aquecimento do banco ${seat === 'driver' ? 'do motorista' : 'do passageiro'}: nível ${level}`} className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-ui-surface-2 active:scale-95">
+    <button type="button" onClick={cycle} aria-label={`${seat === 'driver' ? 'Driver' : 'Passenger'} seat heater: level ${level}`} className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-ui-surface-2 active:scale-95">
       <SeatHeatIcon size={26} level={level} className={level > 0 ? 'text-ui-text' : 'text-ui-muted'} />
     </button>
   );
@@ -119,7 +119,7 @@ function VolumeControl() {
           <span className="tabular w-8 text-right text-sm">{volume}</span>
         </div>
       )}
-      <button type="button" aria-label="Diminuir volume" onClick={() => change(-1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
+      <button type="button" aria-label="Decrease volume" onClick={() => change(-1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
         <ChevronLeft size={22} />
       </button>
       <button
@@ -127,11 +127,11 @@ function VolumeControl() {
         {...drag.handlers}
         onClick={() => !drag.moved.current && set({ muted: !muted })}
         className="ctl flex h-12 w-12 items-center justify-center rounded-xl"
-        aria-label={`Volume ${volume}${muted ? ' (mudo)' : ''}. Toque para silenciar, arraste para ajustar.`}
+        aria-label={`Volume ${volume}${muted ? ' (muted)' : ''}. Tap to mute, drag to adjust.`}
       >
         <Icon size={24} />
       </button>
-      <button type="button" aria-label="Aumentar volume" onClick={() => change(1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
+      <button type="button" aria-label="Increase volume" onClick={() => change(1)} className="flex h-12 w-9 items-center justify-center text-ui-muted active:scale-90">
         <ChevronRight size={22} />
       </button>
     </div>
@@ -163,7 +163,7 @@ function AppDrawer() {
   if (!open) return null;
   return (
     <>
-      <button type="button" aria-label="Fechar gaveta" className="fixed inset-0 z-30 cursor-default" onClick={() => setDrawer(false)} />
+      <button type="button" aria-label="Close drawer" className="fixed inset-0 z-30 cursor-default" onClick={() => setDrawer(false)} />
       <div className="app-window panel absolute bottom-[84px] left-1/2 z-40 w-[min(520px,92vw)] -translate-x-1/2 rounded-3xl p-4">
         <div className="grid grid-cols-4 gap-2">
           {APPS.map((a) => (
@@ -176,7 +176,7 @@ function AppDrawer() {
             <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${controls ? 'bg-ui-accent text-white' : 'bg-ui-surface-2'}`}>
               <Joystick size={24} />
             </span>
-            <span className="text-xs">Volante virtual</span>
+            <span className="text-xs">Virtual wheel</span>
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ export function Dock() {
   return (
     <footer className="relative z-20 flex h-[76px] shrink-0 items-center justify-between border-t border-ui-border bg-ui-bg px-3" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <div className="flex items-center gap-1">
-        <button type="button" aria-label="Controles do veículo" onClick={() => setTab('controls')} className="flex h-12 w-14 items-center justify-center rounded-xl hover:bg-ui-surface-2">
+        <button type="button" aria-label="Vehicle controls" onClick={() => setTab('controls')} className="flex h-12 w-14 items-center justify-center rounded-xl hover:bg-ui-surface-2">
           <CarTopIcon size={28} />
         </button>
         <TemperatureControl side="driver" />
@@ -201,7 +201,7 @@ export function Dock() {
         {APPS.slice(0, 5).map((a) => (
           <AppButton key={a.id} app={a} />
         ))}
-        <button type="button" aria-label="Todos os apps" onClick={() => setDrawer(!drawer)} className={`flex h-12 w-12 items-center justify-center rounded-xl ${drawer ? 'bg-ui-surface-2' : 'hover:bg-ui-surface-2'}`}>
+        <button type="button" aria-label="All apps" onClick={() => setDrawer(!drawer)} className={`flex h-12 w-12 items-center justify-center rounded-xl ${drawer ? 'bg-ui-surface-2' : 'hover:bg-ui-surface-2'}`}>
           <Ellipsis size={24} />
         </button>
       </nav>

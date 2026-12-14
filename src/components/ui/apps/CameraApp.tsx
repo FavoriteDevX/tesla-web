@@ -1,5 +1,5 @@
-// App Câmeras: seleção de câmera, sobreposição com data/hora e gravação (dashcam/Sentry),
-// linhas-guia que acompanham o volante na câmera traseira.
+// Cameras app: camera selection, time overlay and recording badge (dashcam/Sentry),
+// guide lines that follow the steering wheel on the rear camera.
 
 import { useCarStore } from '@/store/carStore';
 import { useUiStore, type CameraView } from '@/store/uiStore';
@@ -10,7 +10,7 @@ import { clockString } from '../format';
 
 function GuideLines() {
   const wheel = useCarStore((s) => s.drive.steeringWheelDeg);
-  // Curvatura das guias proporcional ao volante (espelhada como a imagem traseira).
+  // Guide curvature proportional to the wheel (mirrored like the rear image).
   const bend = Math.max(-1, Math.min(1, wheel / 360)) * 140;
   const path = (x0: number, x1: number) => `M ${x0} 100 Q ${(x0 + x1) / 2 + bend * 0.5} 62 ${x1 + bend} 36`;
   return (
@@ -30,16 +30,16 @@ export function CameraApp() {
   const sentry = useCarStore((s) => s.body.sentryMode);
   const rearDistance = useCarStore((s) => s.world.parkAssistRearM);
   return (
-    <AppWindow title="Câmeras" size="lg">
+    <AppWindow title="Cameras" size="lg">
       <div className="flex h-full flex-col gap-3 p-4">
         <Segmented<CameraView>
           value={view}
           onChange={(v) => set({ cameraView: v })}
           options={[
-            ['front', 'Frontal'],
-            ['rear', 'Traseira'],
-            ['left', 'Repetidora esq.'],
-            ['right', 'Repetidora dir.'],
+            ['front', 'Front'],
+            ['rear', 'Rear'],
+            ['left', 'Left repeater'],
+            ['right', 'Right repeater'],
           ]}
         />
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl bg-black">
@@ -47,7 +47,7 @@ export function CameraApp() {
           <div className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 0 0 120px rgba(0,0,0,0.65)' }} />
           {view === 'rear' && (gear === 'R' || gear === 'P') && <GuideLines />}
           <div className="tabular absolute left-3 top-3 rounded-md bg-black/55 px-2 py-1 text-xs text-white">
-            {view === 'front' ? 'FRONTAL' : view === 'rear' ? 'TRASEIRA' : view === 'left' ? 'REPETIDORA ESQ.' : 'REPETIDORA DIR.'} · {time}
+            {view === 'front' ? 'FRONT' : view === 'rear' ? 'REAR' : view === 'left' ? 'LEFT REPEATER' : 'RIGHT REPEATER'} · {time}
           </div>
           <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-1 text-xs text-white">
             <span className="h-2 w-2 animate-pulse rounded-full bg-ui-alert" /> {sentry ? 'SENTRY' : 'DASHCAM'}

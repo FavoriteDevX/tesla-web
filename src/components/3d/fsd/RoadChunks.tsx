@@ -1,4 +1,4 @@
-// Pedaços de rodovia ao redor do ego (−100 m … +450 m). Re-renderiza só ao cruzar um chunk.
+// Highway chunks around the ego (−100 m … +450 m). Re-renders only when crossing a chunk.
 
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
@@ -39,7 +39,7 @@ export function RoadChunks({ theme, wet }: { theme: SceneTheme; wet: number }) {
     }),
     [theme],
   );
-  // Pista molhada: menos rugosa (mais reflexo).
+  // Wet road: less rough (more reflective).
   useEffect(() => {
     (mats.asphalt as THREE.MeshStandardMaterial).roughness = 0.9 - 0.55 * wet;
     (mats.shoulder as THREE.MeshStandardMaterial).roughness = 0.95 - 0.5 * wet;

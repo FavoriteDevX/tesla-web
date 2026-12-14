@@ -1,4 +1,4 @@
-// Estado inicial completo do veículo (carro estacionado na rodovia, em P, destravado).
+// Complete initial vehicle state (car parked on the highway, in P, unlocked).
 
 import { CLOSURE_IDS, type ClosureId, type ClosureState, type VehicleSettings, type VehicleSimState } from '@/types/vehicle';
 import { createAutopilot } from './autopilot';

@@ -1,5 +1,5 @@
-// App Arcade: "Desvio", jogo original de reflexo em canvas 2D — troque de faixa para
-// desviar de cones e veículos lentos. Disponível só com o carro em P.
+// Arcade app: "Swerve", an original 2D canvas reflex game — change lanes to dodge
+// cones and slow vehicles. Only available with the car in P.
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
@@ -141,13 +141,13 @@ export function ArcadeApp() {
     };
   }, [running, set]);
 
-  // Sair de P interrompe o jogo.
+  // Leaving P stops the game.
   useEffect(() => {
     if (!parked) setRunning(false);
   }, [parked]);
 
   return (
-    <AppWindow title="Arcade — Desvio">
+    <AppWindow title="Arcade — Swerve">
       <div className="flex h-full gap-5 p-5">
         <div className="relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#1e1f23]">
           <canvas ref={canvas} className="h-full w-full" onPointerDown={(e) => {
@@ -157,14 +157,14 @@ export function ArcadeApp() {
           {!running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 text-white">
               {!parked ? (
-                <div className="px-6 text-center text-sm">Jogos disponíveis apenas com o veículo em P.</div>
+                <div className="px-6 text-center text-sm">Games are only available with the vehicle in P.</div>
               ) : (
                 <>
-                  {over && <div className="text-lg font-semibold">Fim de jogo · {score} pontos</div>}
+                  {over && <div className="text-lg font-semibold">Game over · {score} points</div>}
                   <button type="button" onClick={() => { targetLane.current = 1; setScore(0); setOver(false); setRunning(true); }} className="flex h-12 items-center gap-2 rounded-xl bg-ui-accent px-6 font-semibold">
-                    <Play size={18} /> {over ? 'Jogar de novo' : 'Jogar'}
+                    <Play size={18} /> {over ? 'Play again' : 'Play'}
                   </button>
-                  <div className="text-xs opacity-70">← → ou toque nas metades da pista</div>
+                  <div className="text-xs opacity-70">← → or tap either half of the road</div>
                 </>
               )}
             </div>
@@ -172,18 +172,18 @@ export function ArcadeApp() {
         </div>
         <div className="flex w-40 flex-col gap-3">
           <div className="rounded-2xl bg-ui-surface-2 p-3">
-            <div className="text-xs text-ui-muted">Pontos</div>
+            <div className="text-xs text-ui-muted">Score</div>
             <div className="tabular text-2xl font-semibold">{score}</div>
           </div>
           <div className="rounded-2xl bg-ui-surface-2 p-3">
-            <div className="text-xs text-ui-muted">Recorde</div>
+            <div className="text-xs text-ui-muted">High score</div>
             <div className="tabular text-2xl font-semibold">{highScore}</div>
           </div>
           <div className="mt-auto flex gap-2">
-            <button type="button" aria-label="Faixa à esquerda" onClick={() => move(-1)} className="flex h-14 flex-1 items-center justify-center rounded-xl bg-ui-surface-2">
+            <button type="button" aria-label="Move left" onClick={() => move(-1)} className="flex h-14 flex-1 items-center justify-center rounded-xl bg-ui-surface-2">
               <ChevronLeft size={24} />
             </button>
-            <button type="button" aria-label="Faixa à direita" onClick={() => move(1)} className="flex h-14 flex-1 items-center justify-center rounded-xl bg-ui-surface-2">
+            <button type="button" aria-label="Move right" onClick={() => move(1)} className="flex h-14 flex-1 items-center justify-center rounded-xl bg-ui-surface-2">
               <ChevronRight size={24} />
             </button>
           </div>

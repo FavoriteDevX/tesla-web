@@ -1,5 +1,5 @@
-// Construção da geometria de um trecho (chunk) de rodovia em coordenadas locais ao chunk
-// (vértices pequenos → precisão float32 mesmo após centenas de km).
+// Builds the geometry of one highway stretch (chunk) in chunk-local coordinates
+// (small vertex values → float32 precision even after hundreds of km).
 
 import * as THREE from 'three';
 import {
@@ -35,7 +35,7 @@ class StripBuilder {
   idx: number[] = [];
   constructor(private readonly ox: number, private readonly oz: number) {}
 
-  /** Adiciona uma faixa entre os offsets dA (esquerda) e dB (direita) para s ∈ [s0, s1]. */
+  /** Adds a strip between offsets dA (left) and dB (right) for s ∈ [s0, s1]. */
   strip(s0: number, s1: number, dA: number, dB: number, y: number, step = STEP_M): void {
     const n = Math.max(1, Math.ceil((s1 - s0) / step));
     const base = this.pos.length / 3;
@@ -51,7 +51,7 @@ class StripBuilder {
     }
   }
 
-  /** Parede vertical ao longo de d entre alturas y0 e y1. */
+  /** Vertical wall along d between heights y0 and y1. */
   wall(s0: number, s1: number, d: number, y0: number, y1: number, step = STEP_M): void {
     const n = Math.max(1, Math.ceil((s1 - s0) / step));
     const base = this.pos.length / 3;
@@ -107,7 +107,7 @@ export function buildChunk(index: number): ChunkGeometries {
     }
   }
 
-  // Barreira central (perfil trapezoidal simplificado) e defensa metálica à direita.
+  // Median barrier (simplified trapezoid profile) and metal guardrail on the right.
   const barrier = B();
   barrier.wall(s0, s1, LEFT_BARRIER_D - 0.25, 0, 0.82);
   barrier.strip(s0, s1, LEFT_BARRIER_D + 0.1, LEFT_BARRIER_D - 0.25, 0.82);

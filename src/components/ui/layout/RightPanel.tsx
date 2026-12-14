@@ -1,5 +1,5 @@
-// Painel direito (65%): mapa em tela cheia + busca, navegação, controles, barra de status
-// e janelas flutuantes de apps.
+// Right panel (65%): full map + search, navigation, controls, status bar
+// and floating app windows.
 
 import { useUiStore } from '@/store/uiStore';
 import { MapView } from '../map/MapView';
@@ -13,7 +13,7 @@ export function RightPanel({ theme }: { theme: 'dark' | 'light' }) {
   const appOpen = useUiStore((s) => s.openApp !== null);
   const playing = useUiStore((s) => s.mediaPlaying);
   return (
-    <section className="relative h-full overflow-hidden" aria-label="Mapa e apps">
+    <section className="relative h-full overflow-hidden" aria-label="Map and apps">
       <MapView theme={theme} />
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-4 top-4 flex flex-col gap-3">

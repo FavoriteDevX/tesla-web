@@ -1,5 +1,5 @@
-// Porta de carregamento (traseira esquerda): tampa articulada, LED de status e cabo
-// conectado quando há carregador. Cores do LED seguem o estado da sessão de carga.
+// Charge port (rear left): hinged flap, status LED and a cable
+// plugged in when there is a charger. LED colors follow the charging session state.
 
 import { useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
@@ -69,7 +69,7 @@ export function ChargePort({ interactive }: { interactive: boolean }) {
   return (
     <group>
       <group position={pos} quaternion={quat} onClick={onClick}>
-        {/* Receptáculo e LED. */}
+        {/* Inlet and LED. */}
         <mesh position={[0, 0, -0.004]} material={MATERIALS.trimBlack}>
           <circleGeometry args={[0.045, 24]} />
         </mesh>
@@ -79,7 +79,7 @@ export function ChargePort({ interactive }: { interactive: boolean }) {
         <sprite ref={glow} position={[0, 0, 0.03]} scale={0.18}>
           <spriteMaterial map={getGlowTexture()} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
         </sprite>
-        {/* Tampa com dobradiça na borda dianteira. */}
+        {/* Flap hinged on the front edge. */}
         <group ref={flap} position={[-0.055, 0, 0.002]}>
           <mesh position={[0.055, 0, 0]} material={paintMaterial(paintColor)}>
             <planeGeometry args={[0.11, 0.08]} />

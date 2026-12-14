@@ -5,10 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath, URL } from 'node:url';
 
-// Configuração central do build.
-// - PWA em modo fullscreen/landscape (iPad em modo "Adicionar à Tela de Início").
-// - Workbox pré-cacheia o app shell inteiro (o simulador roda 100% offline).
-// - Tiles de mapa (Fase 3, OpenFreeMap) usam cache-first com expiração.
+// Central build configuration.
+// - PWA in fullscreen/landscape mode (iPad via "Add to Home Screen").
+// - Workbox precaches the whole app shell (the simulator runs fully offline).
+// - Map tiles and fonts (OpenFreeMap) use cache-first with expiration.
 export default defineConfig({
   plugins: [
     react(),
@@ -19,11 +19,11 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'EV Cockpit OS — Simulador V12',
+        name: 'EV Cockpit OS — V12 Simulator',
         short_name: 'EV Cockpit',
         description:
-          'Simulador de interface automotiva estilo V12 com telemetria, física veicular, Autopilot simulado e visualização 3D.',
-        lang: 'pt-BR',
+          'V12-style automotive interface simulator with telemetry, vehicle physics, simulated Autopilot and 3D visualization.',
+        lang: 'en',
         start_url: '/',
         scope: '/',
         display: 'fullscreen',

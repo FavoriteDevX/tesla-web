@@ -1,7 +1,7 @@
-// Cenários de demonstração via URL (?demo=...). Usam os mesmos comandos e a mesma física
-// do carro real — o cenário "dirige" o simulador até o estado desejado antes do 1º quadro.
+// Demo scenarios via URL (?demo=...). They use the same commands and physics as the
+// real car — the scenario "drives" the simulator to the desired state before the first frame.
 //   parked · doors · charging · drive · autosteer · lanechange · night · rain · trip
-// Parâmetros de UI: ?app=<AppId> · ?tab=<SettingsTab> · ?nav=charger|city · ?controls=0|1 · ?theme=dark|light
+// UI parameters: ?app=<AppId> · ?tab=<SettingsTab> · ?nav=charger|city · ?controls=0|1 · ?theme=dark|light
 
 import type { DriverInput, VehicleSimState } from '@/types/vehicle';
 import * as cmd from '@/sim/commands';
@@ -17,7 +17,7 @@ const IDLE: DriverInput = { throttle: 0, brake: 0, steeringAbsolute: null, steer
 
 function run(state: VehicleSimState, input: DriverInput, seconds: number, until?: (s: VehicleSimState) => boolean): VehicleSimState {
   let s = state;
-  // Alimenta o histórico do app Energia a cada 100 m, como a amostragem ao vivo.
+  // Feeds the Energy app history every 100 m, like live sampling.
   let segKm = s.drive.odometerKm;
   let segKwh = s.trip.currentDrive.energyKwh;
   let segT = s.simTimeS;
@@ -40,7 +40,7 @@ function run(state: VehicleSimState, input: DriverInput, seconds: number, until?
   return s;
 }
 
-/** Roda `seconds` tocando o volante a cada 9 s (satisfaz o monitoramento de mãos). */
+/** Runs `seconds` touching the wheel every 9 s (satisfies hands-on monitoring). */
 function runHandsOn(state: VehicleSimState, seconds: number): VehicleSimState {
   let s = state;
   for (let t = 0; t < seconds; t += 9) {

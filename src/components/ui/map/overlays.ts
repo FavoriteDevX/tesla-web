@@ -1,4 +1,4 @@
-// GeoJSON das camadas do simulador: rodovia simulada, rota até o destino e POIs.
+// GeoJSON for the simulator layers: simulated highway, route to the destination and POIs.
 
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { worldToLngLat } from '@/sim/geo';

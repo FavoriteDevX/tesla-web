@@ -1,4 +1,4 @@
-// Renderiza o app aberto (um por vez, como no carro).
+// Renders the open app (one at a time, like the car).
 
 import { useUiStore } from '@/store/uiStore';
 import { SettingsApp } from '../settings/SettingsApp';

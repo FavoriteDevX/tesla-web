@@ -1,4 +1,4 @@
-// Estado e ações do "tocando agora" compartilhados pelo app Mídia e pelo mini player.
+// "Now playing" state and actions shared by the Media app and the mini player.
 
 import { useMemo } from 'react';
 import { useUiStore } from '@/store/uiStore';

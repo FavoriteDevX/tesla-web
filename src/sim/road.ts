@@ -1,6 +1,6 @@
-// Rodovia procedural infinita e determinística.
-// Eixo central definido por curvatura κ(s) linear por trechos (retas, clotoides, arcos),
-// integrada a cada 1 m. Convenções: ver CLAUDE.md (d positivo à esquerda, κ > 0 = esquerda).
+// Infinite, deterministic procedural highway.
+// Centerline defined by a piecewise-linear curvature κ(s) (straights, clothoids, arcs),
+// integrated every 1 m. Conventions: see CLAUDE.md (d positive to the left, κ > 0 = left).
 
 import { clamp, lerp } from './math';
 import { createRng, randRange, weightedPick, type Rng } from './random';
@@ -10,9 +10,9 @@ export const LANE_COUNT = 3;
 export const ROAD_HALF_WIDTH_M = (LANE_WIDTH_M * LANE_COUNT) / 2;
 export const LEFT_SHOULDER_M = 1.2;
 export const RIGHT_SHOULDER_M = 2.8;
-/** Barreira central (New Jersey) à esquerda. */
+/** Median barrier (New Jersey) on the left. */
 export const LEFT_BARRIER_D = ROAD_HALF_WIDTH_M + LEFT_SHOULDER_M + 0.5;
-/** Defensa metálica à direita, após faixa de grama. */
+/** Metal guardrail on the right, after a grass strip. */
 export const RIGHT_GRASS_M = 3.5;
 export const RIGHT_BARRIER_D = -(ROAD_HALF_WIDTH_M + RIGHT_SHOULDER_M + RIGHT_GRASS_M);
 export const ROAD_SEED = 0x5eed2026;
@@ -29,7 +29,7 @@ export function laneFromD(d: number): number {
   return clamp(Math.round((LANE_COUNT - 1) / 2 - d / LANE_WIDTH_M), 0, LANE_COUNT - 1);
 }
 
-/** Posição das linhas de faixa (d) da esquerda para a direita, incluindo bordas. */
+/** Lane line offsets (d) from left to right, including the edges. */
 export function laneLineOffsets(): number[] {
   const lines: number[] = [];
   for (let i = 0; i <= LANE_COUNT; i++) lines.push(ROAD_HALF_WIDTH_M - i * LANE_WIDTH_M);
@@ -82,7 +82,7 @@ export class RoadModel {
 
   constructor(seed = ROAD_SEED) {
     this.rng = createRng(seed);
-    // Trecho reto inicial cobrindo s negativo (permite ré a partir do início).
+    // Initial straight covering negative s (allows reversing from the start).
     this.segments.push({ s0: ORIGIN_S, length: -ORIGIN_S + 600, k0: 0, k1: 0 });
     this.zones.push({ s0: ORIGIN_S, s1: 1800, limitKph: 110, construction: false });
     this.zonesTo = 1800;
@@ -141,7 +141,7 @@ export class RoadModel {
 
   private segmentIndexAt(s: number): number {
     const segs = this.segments;
-    // Busca com cursor (acesso quase sempre sequencial).
+    // Cursor search (access is almost always sequential).
     let i = clamp(this.segCursor, 0, segs.length - 1);
     while (i > 0 && s < segs[i].s0) i--;
     while (i < segs.length - 1 && s >= segs[i].s0 + segs[i].length) i++;
@@ -156,7 +156,7 @@ export class RoadModel {
     return lerp(seg.k0, seg.k1, t);
   }
 
-  /** Garante amostras e zonas geradas até `s`. */
+  /** Ensures samples and zones are generated up to `s`. */
   ensure(s: number): void {
     if (s <= this.generatedTo) return;
     const target = s + BLOCK_M;
@@ -202,11 +202,11 @@ export class RoadModel {
     return res;
   }
 
-  /** Converte coordenadas de Frenet (s, d) para o plano do mundo (x, z). */
+  /** Converts Frenet coordinates (s, d) to the world plane (x, z). */
   toWorld(s: number, d: number, out?: { x: number; z: number; heading: number }): { x: number; z: number; heading: number } {
     const smp = this.sample(s);
     const res = out ?? { x: 0, z: 0, heading: 0 };
-    // Normal esquerda = (−cos θ, sin θ).
+    // Left normal = (−cos θ, sin θ).
     res.x = smp.x - Math.cos(smp.heading) * d;
     res.z = smp.z + Math.sin(smp.heading) * d;
     res.heading = smp.heading;
@@ -235,7 +235,7 @@ export class RoadModel {
     return this.zones.filter((z) => z.s1 >= s0 && z.s0 <= s1);
   }
 
-  /** Cones da sinalização de obras: linha sobre a borda direita + taper de entrada. */
+  /** Work-zone cones: a line along the right edge + an entry taper. */
   conesInRange(s0: number, s1: number): RoadCone[] {
     const cones: RoadCone[] = [];
     for (const zone of this.zonesInRange(s0, s1)) {
@@ -243,7 +243,7 @@ export class RoadModel {
       const edge = -ROAD_HALF_WIDTH_M - 0.45;
       const start = Math.ceil(Math.max(zone.s0, s0) / 10) * 10;
       for (let s = start; s <= Math.min(zone.s1, s1); s += 10) {
-        // Taper: nos primeiros 60 m os cones avançam do acostamento até a borda.
+        // Taper: over the first 60 m the cones move from the shoulder to the edge.
         const taper = clamp((s - zone.s0) / 60, 0, 1);
         cones.push({ s, d: lerp(edge - RIGHT_SHOULDER_M + 0.6, edge, taper) });
       }
@@ -251,7 +251,7 @@ export class RoadModel {
     return cones;
   }
 
-  /** Placas de velocidade no início de cada zona e a cada 1 km. */
+  /** Speed limit signs at the start of each zone and every 1 km. */
   signsInRange(s0: number, s1: number): RoadSign[] {
     const signs: RoadSign[] = [];
     const d = -(ROAD_HALF_WIDTH_M + RIGHT_SHOULDER_M + 1.2);
@@ -264,5 +264,5 @@ export class RoadModel {
   }
 }
 
-/** Instância única: a estrada é função determinística de `s` (não pertence ao estado). */
+/** Single instance: the road is a deterministic function of `s` (not part of the state). */
 export const road = new RoadModel();

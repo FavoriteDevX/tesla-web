@@ -1,4 +1,4 @@
-// Raiz: loop de simulação, teclado, automações (navegação, software, mídia, energia) e layout V12.
+// Root: simulation loop, keyboard, automations (navigation, software, media, energy) and the V12 layout.
 
 import { useEffect } from 'react';
 import { AppShell } from './components/ui/layout/AppShell';
@@ -22,7 +22,7 @@ export function App() {
   useMediaSync();
   useEffect(() => startEnergySampling(), []);
   useEffect(() => {
-    // Bloqueia o gesto de zoom do Safari (iPad) sobre a interface.
+    // Block Safari's (iPad) pinch-zoom gesture over the interface.
     const prevent = (e: Event) => e.preventDefault();
     document.addEventListener('gesturestart', prevent);
     return () => document.removeEventListener('gesturestart', prevent);

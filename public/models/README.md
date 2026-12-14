@@ -1,22 +1,22 @@
-# Modelos 3D externos (opcional)
+# External 3D models (optional)
 
-O simulador funciona sem nenhum arquivo aqui: o carro é gerado proceduralmente.
-Para usar um modelo próprio (autoria sua ou com licença que permita uso):
+The simulator works without any file here: the car is generated procedurally.
+To use your own model (authored by you or under a license that allows it):
 
-1. Exporte um `.glb` em metros, com o carro apontando para **−Z**, Y para cima,
-   origem no chão no centro do entre-eixos.
-2. Salve como `public/models/sedan.glb`.
-3. Em `src/config/vehicleModel.ts`, troque `source` para `'gltf'`.
+1. Export a `.glb` in meters, with the car facing **−Z**, Y up,
+   origin on the ground at the center of the wheelbase.
+2. Save it as `public/models/sedan.glb`.
+3. In `src/config/vehicleModel.ts`, set `source` to `'gltf'`.
 
-Nós esperados (o pivô de cada nó deve estar na dobradiça/eixo):
+Expected nodes (each node's pivot must sit on its hinge/axle):
 
-| Nó | Animação |
+| Node | Animation |
 | --- | --- |
-| `door_fl`, `door_fr`, `door_rl`, `door_rr` | rotação Y (abre ±63°) |
-| `frunk` | rotação X (+52°) |
-| `trunk` | rotação X (−77°) |
-| `charge_port` | rotação Y |
-| `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | giro X + esterço Y (dianteiras, Ackermann) |
-| `steering_wheel` | rotação Z |
+| `door_fl`, `door_fr`, `door_rl`, `door_rr` | Y rotation (opens ±63°) |
+| `frunk` | X rotation (+52°) |
+| `trunk` | X rotation (−77°) |
+| `charge_port` | Y rotation |
+| `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr` | X spin + Y steering (front, Ackermann) |
+| `steering_wheel` | Z rotation |
 
-Se o arquivo faltar ou falhar ao carregar, o modelo procedural é usado automaticamente.
+If the file is missing or fails to load, the procedural model is used automatically.

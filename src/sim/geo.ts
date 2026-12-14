@@ -1,14 +1,14 @@
-// Projeção do mundo simulado (metros, plano XZ) para coordenadas geográficas do mapa.
-// Equiretangular local em torno de uma origem: suficiente para dezenas de km.
-// Mundo: −Z = norte, +X = leste (o carro com yaw 0 aponta para o norte).
+// Projection from the simulated world (meters, XZ plane) to map geographic coordinates.
+// Local equirectangular around an origin: good enough for tens of km.
+// World: −Z = north, +X = east (the car with yaw 0 points north).
 
 export interface GeoOrigin {
   lat: number;
   lon: number;
 }
 
-/** Origem do "GPS simulado" (região de planalto no interior paulista, sem relação com o traçado real). */
-export const SIM_ORIGIN: GeoOrigin = { lat: -22.905, lon: -47.06 };
+/** Origin of the "simulated GPS": open desert in the Mojave (California), unrelated to the real road layout. */
+export const SIM_ORIGIN: GeoOrigin = { lat: 35.27, lon: -116.07 };
 
 const M_PER_DEG_LAT = 111_320;
 
@@ -25,7 +25,7 @@ export function lngLatToWorld(lon: number, lat: number, origin: GeoOrigin = SIM_
   };
 }
 
-/** Rumo (graus a partir do norte, sentido horário) para um yaw do simulador. */
+/** Bearing (degrees from north, clockwise) for a simulator yaw. */
 export function yawToBearingDeg(yaw: number): number {
   const deg = (-yaw * 180) / Math.PI;
   return ((deg % 360) + 360) % 360;

@@ -1,4 +1,4 @@
-// PRNG determinístico (mulberry32) — estrada e tráfego reproduzíveis por semente.
+// Deterministic PRNG (mulberry32) — road and traffic reproducible from a seed.
 
 export type Rng = () => number;
 
@@ -13,7 +13,7 @@ export function createRng(seed: number): Rng {
   };
 }
 
-/** Hash inteiro estável → [0, 1). Útil para decisões por posição (ex.: s da estrada). */
+/** Stable integer hash → [0, 1). Useful for position-based decisions (e.g. road s). */
 export function hash01(n: number, seed = 0x9e3779b9): number {
   let h = Math.imul((n | 0) ^ seed, 0x85ebca6b);
   h ^= h >>> 13;

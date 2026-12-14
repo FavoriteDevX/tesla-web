@@ -1,5 +1,5 @@
-// Trajetória planejada do Autosteer (faixa azul à frente do ego) + realce das linhas da
-// faixa alvo. Geometria atualizada in-place a cada quadro, ancorada na posição do ego.
+// Planned Autosteer trajectory (blue band ahead of the ego) + highlighted target-lane
+// lines. Geometry updated in place every frame, anchored at the ego position.
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -87,7 +87,7 @@ export function AutosteerPath({ color, warning }: { color: string; warning: stri
       geo.computeBoundingSphere();
     };
     const s0 = w.egoS + SPEC.lengthM / 2 - 0.3;
-    // Caminho: parte da posição atual e converge ao d planejado em ~20 m.
+    // Path: starts at the current position and converges to the planned d within ~20 m.
     write(
       geos.path,
       (_i, sAt) => {

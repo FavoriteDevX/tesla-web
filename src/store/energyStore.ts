@@ -1,4 +1,4 @@
-// Histórico de consumo para o app Energia: uma amostra a cada 100 m (últimos 30 km).
+// Consumption history for the Energy app: one sample every 100 m (last 30 km).
 
 import { create } from 'zustand';
 import { useCarStore } from './carStore';
@@ -23,7 +23,7 @@ export const useEnergyStore = create<EnergyStore>((set) => ({
 
 const SEGMENT_KM = 0.1;
 
-/** Inicia a amostragem (chamar uma vez na raiz). Retorna a função de cancelamento. */
+/** Starts sampling (call once at the root). Returns the unsubscribe function. */
 export function startEnergySampling(): () => void {
   let last = useCarStore.getState();
   let segStartKm = last.drive.odometerKm;
@@ -31,7 +31,7 @@ export function startEnergySampling(): () => void {
   let segStartTime = last.simTimeS;
   return useCarStore.subscribe((s) => {
     const dist = s.drive.odometerKm - segStartKm;
-    // Nova viagem (contador zerado) → reinicia o segmento.
+    // New drive (counter reset) → restart the segment.
     if (s.trip.currentDrive.energyKwh < segStartKwh - 1e-6) {
       segStartKwh = s.trip.currentDrive.energyKwh;
       segStartKm = s.drive.odometerKm;
